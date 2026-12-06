@@ -47,12 +47,13 @@ enum BrowseSort: String, CaseIterable, Identifiable {
 }
 
 enum BrowseGroup: String, CaseIterable, Identifiable {
-    case none, month, collection, kind
+    case none, day, month, collection, kind
     var id: String { rawValue }
 
     var label: String {
         switch self {
         case .none: "No groups"
+        case .day: "Day saved"
         case .month: "Month saved"
         case .collection: "Collection"
         case .kind: "Type"
@@ -62,6 +63,7 @@ enum BrowseGroup: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .none: "rectangle"
+        case .day: "clock"
         case .month: "calendar"
         case .collection: "folder"
         case .kind: "doc.on.doc"
@@ -92,9 +94,9 @@ struct BrowseContext {
 /// The toolbar menu: view, sort and group in one place.
 struct BrowseMenu: View {
     var context: BrowseContext = .everything
-    @AppStorage("browse.layout") private var layout: BrowseLayout = .grid
+    @AppStorage("browse.view") private var layout: BrowseLayout = .list
     @AppStorage("browse.sort") private var sort: BrowseSort = .newest
-    @AppStorage("browse.group") private var group: BrowseGroup = .none
+    @AppStorage("browse.group") private var group: BrowseGroup = .day
 
     var body: some View {
         Menu {
@@ -126,9 +128,9 @@ struct BrowseMenu: View {
 struct ItemBrowser: View {
     let items: [Item]
     var context: BrowseContext = .everything
-    @AppStorage("browse.layout") private var layout: BrowseLayout = .grid
+    @AppStorage("browse.view") private var layout: BrowseLayout = .list
     @AppStorage("browse.sort") private var sort: BrowseSort = .newest
-    @AppStorage("browse.group") private var group: BrowseGroup = .none
+    @AppStorage("browse.group") private var group: BrowseGroup = .day
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var width: CGFloat = 360
 
@@ -192,6 +194,8 @@ struct ItemBrowser: View {
         switch activeGroup {
         case .none:
             return [("", ordered)]
+        case .day:
+            return grouped(ordered) { Self.dayTitle($0.createdAt) }
         case .month:
             return grouped(ordered) { $0.createdAt.formatted(.dateTime.month(.wide).year()) }
         case .collection:
@@ -199,6 +203,15 @@ struct ItemBrowser: View {
         case .kind:
             return grouped(ordered) { $0.kind.pluralLabel }
         }
+    }
+
+    /// Today, Yesterday, This week or Earlier.
+    private static func dayTitle(_ date: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return "Today" }
+        if calendar.isDateInYesterday(date) { return "Yesterday" }
+        if date > Date().addingTimeInterval(-7 * 86_400) { return "This week" }
+        return "Earlier"
     }
 
     /// Groups in the order their first item appears, so the sort decides

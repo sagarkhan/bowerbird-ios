@@ -14,7 +14,6 @@ struct HomeView: View {
     @Environment(AppSettings.self) private var settings
     @State private var editingProfile = false
     @Query(sort: \VaultCollection.sortIndex) private var collections: [VaultCollection]
-    @State private var savesWidth: CGFloat = 600
     @State private var openCollection: VaultCollection?
     @State private var detailPath = NavigationPath()
     @SceneStorage("home.sidebarHidden") private var sidebarHidden = false
@@ -65,6 +64,10 @@ struct HomeView: View {
             }
         }
         ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
+        // Recent saves only: an open collection adds its own menu.
+        if shownCollection == nil && !kept.isEmpty {
+            ToolbarItem(placement: .topBarTrailing) { BrowseMenu() }
+        }
     }
 
     private var compactLayout: some View {
@@ -75,7 +78,7 @@ struct HomeView: View {
                 if !upcoming.isEmpty { comingUp }
                 if !pinned.isEmpty { pinnedRow }
                 if !filledCollections.isEmpty { collectionsRow }
-                recentlySaved(columns: 2, limit: 12)
+                recentlySaved(limit: 12)
                 privacyFooter
             }
             .padding(.horizontal, 16)
@@ -198,13 +201,10 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     if !pinned.isEmpty { pinnedRow }
-                    // Three columns on the unfolded Duo, more on a wide iPad
-                    // or with the sidebar hidden.
-                    recentlySaved(columns: max(3, Int(savesWidth / 230)), limit: 18)
+                    recentlySaved(limit: 18)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { savesWidth = $0 }
             }
             .background(Palette.ground)
             .navigationTitle("")
@@ -383,20 +383,10 @@ struct HomeView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// Recent saves under Today, Yesterday, This week and Earlier.
-    private func recentlySaved(columns: Int, limit: Int) -> some View {
+    /// The latest saves, shown with the view, sort and groups chosen in
+    /// the toolbar menu (by day unless changed).
+    private func recentlySaved(limit: Int) -> some View {
         let recent = Array(kept.prefix(limit))
-        let calendar = Calendar.current
-        let groups: [(String, [Item])] = [
-            ("Today", recent.filter { calendar.isDateInToday($0.createdAt) }),
-            ("Yesterday", recent.filter { calendar.isDateInYesterday($0.createdAt) }),
-            ("This week", recent.filter {
-                !calendar.isDateInToday($0.createdAt) && !calendar.isDateInYesterday($0.createdAt)
-                    && $0.createdAt > Date().addingTimeInterval(-7 * 86_400)
-            }),
-            ("Earlier", recent.filter { $0.createdAt <= Date().addingTimeInterval(-7 * 86_400) }),
-        ].filter { !$0.1.isEmpty }
-
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Recently saved").font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
@@ -407,20 +397,7 @@ struct HomeView: View {
                         .foregroundStyle(Palette.tint)
                 }
             }
-            ForEach(groups, id: \.0) { title, group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(title.uppercased())
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Palette.secondary)
-                        .accessibilityAddTraits(.isHeader)
-                    MasonryLayout(columns: columns, spacing: 10) {
-                        ForEach(group) { item in
-                            NavigationLink(value: item) { SaveCard(item: item) }
-                                .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
+            ItemBrowser(items: recent)
         }
     }
 
