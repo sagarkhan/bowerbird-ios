@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Ask in plain language. Every answer cites the items it came from, shows
-/// the matched text and says it ran on this device.
+/// Ask in plain language. Shows the matching items with the text that
+/// matched, found on this device. Waits for a pause in typing before
+/// searching, so the field stays quick.
 struct AskView: View {
     @Environment(Router.self) private var router
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -10,9 +11,8 @@ struct AskView: View {
 
     @State private var query = ""
     @State private var matches: [AskEngine.Match] = []
-    @State private var answer: AskEngine.Answer?
-    @State private var isAnswering = false
-    @State private var answeredFor = ""
+    /// The question the results are for, so "No matches" waits for a search.
+    @State private var searchedFor = ""
     /// The search field is active (focused, keyboard up).
     @State private var searching = false
     /// The search field has the keyboard.
@@ -37,14 +37,9 @@ struct AskView: View {
                         }
                     }
                 } else {
-                    if isAnswering || answer != nil {
-                        Section { answerCard }
-                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                            .listRowBackground(Palette.aiSoft)
-                    }
                     let current = matches.filter { !$0.item.isArchived }
                     let archived = matches.filter(\.item.isArchived)
-                    if !current.isEmpty || archived.isEmpty {
+                    if !current.isEmpty || (archived.isEmpty && searchedFor == query) {
                         Section(current.isEmpty ? "No matches" : "Matches") {
                             ForEach(current) { matchRow($0) }
                         }
@@ -63,23 +58,19 @@ struct AskView: View {
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
             .navigationTitle("Ask")
-            .searchable(text: $query, isPresented: $searching, placement: searchPlacement, prompt: "Ask your vault")
-            .searchFocused($fieldFocused)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if sizeClass == .compact { questionField }
+            }
+            .toolbarSearch(sizeClass != .compact, text: $query, isPresented: $searching, focus: $fieldFocused)
             .onSubmit(of: .search) { submit() }
             .scrollDismissesKeyboard(.immediately)
             .onChange(of: searching) { _, active in
                 if !active { hideKeyboard() }
             }
             .onChange(of: fieldFocused) { _, focused in
-                // The close (X) button, submitting or scrolling only take
-                // focus away; on a narrow screen, while the search stays
-                // presented, the system focuses the field again and the
-                // keyboard never leaves, so end the presentation too. On a
-                // wide screen ending it would blank the field, so the question
-                // you asked would no longer show; there the keyboard stays
-                // away without it.
+                // Submitting or scrolling takes focus away; make sure the
+                // keyboard goes with it. The question stays in the field.
                 if !focused {
-                    if sizeClass == .compact { searching = false }
                     hideKeyboard()
                 }
             }
@@ -89,12 +80,14 @@ struct AskView: View {
                 if new.isEmpty && old.count > 1 { searching = false }
             }
             .task(id: query) {
-                if answeredFor != query {
-                    answer = nil
-                    isAnswering = false
+                if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    matches = []
+                    searchedFor = ""
+                    return
                 }
-                try? await Task.sleep(for: .milliseconds(180))
-                matches = AskEngine.search(query, in: items)
+                // Debounce: a new keystroke cancels this before it searches.
+                do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+                await runSearch(query)
             }
             .onAppear(perform: takeRoutedQuery)
             .onChange(of: router.askQuery) { _, _ in takeRoutedQuery() }
@@ -109,45 +102,36 @@ struct AskView: View {
         }
     }
 
-    /// On a narrow screen (iPhone, folded Duo) the default drawer hides until
-    /// you pull down; Ask is the whole point of this tab, so keep it showing.
-    private var searchPlacement: SearchFieldPlacement {
-        sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .automatic
-    }
-
-    private var answerCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Answer").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.aiMark)
-                Spacer()
-                OnDeviceBadge()
-            }
-            if isAnswering {
-                ProgressView().tint(Palette.ai)
-            } else if let answer {
-                Text(answer.text).font(.body)
-                ForEach(Array(answer.sources.enumerated()), id: \.offset) { index, source in
-                    NavigationLink(value: source.item) {
-                        HStack(spacing: 8) {
-                            Text("\(index + 1)")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(Palette.onTint)
-                                .frame(width: 20, height: 20)
-                                .background(Palette.ai, in: Circle())
-                            Text(source.item.displayTitle).font(.subheadline.weight(.semibold))
-                            if source.item.isArchived {
-                                Text("Archived")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Palette.time)
-                            }
-                            Spacer()
-                        }
-                    }
-                    .accessibilityLabel("Source \(index + 1): \(source.item.displayTitle)")
+    /// The question field on a narrow screen (iPhone, folded Duo). The
+    /// system search bar there either keeps the keyboard up after Search or,
+    /// when dismissed, blanks the question; this field does neither.
+    private var questionField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Palette.secondary)
+                .accessibilityHidden(true)
+            TextField("Ask your vault", text: $query)
+                .focused($fieldFocused)
+                .submitLabel(.search)
+                .onSubmit(submit)
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                    fieldFocused = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Palette.secondary)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear question")
             }
         }
-        .padding(.vertical, 6)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .background(Palette.card, in: Capsule())
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .background(Palette.ground)
     }
 
     private func takeRoutedQuery() {
@@ -157,28 +141,42 @@ struct AskView: View {
         submit()
     }
 
+    /// Return or a suggestion: search now, without waiting for the pause.
     private func submit() {
-        let question = query
-        guard !question.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         hideKeyboard()
-        matches = AskEngine.search(question, in: items)
-        answeredFor = question
-        isAnswering = true
-        Task {
-            let result = await AskEngine.answer(question, matches: matches)
-            guard question == query else { return }
-            answer = result
-            isAnswering = false
-        }
+        Task { await runSearch(query) }
+    }
+
+    /// Shows results only if the question hasn't changed meanwhile.
+    private func runSearch(_ question: String) async {
+        let found = await AskEngine.search(question, in: items)
+        guard !Task.isCancelled, question == query else { return }
+        matches = found
+        searchedFor = question
     }
 }
 
-/// Puts the keyboard away without leaving the search, so the answer and the
-/// tab bar are in view.
+/// Puts the keyboard away without leaving the search, so the results and
+/// the tab bar are in view.
 @MainActor
 func hideKeyboard() {
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     for scene in UIApplication.shared.connectedScenes {
         (scene as? UIWindowScene)?.windows.forEach { $0.endEditing(true) }
+    }
+}
+
+private extension View {
+    /// The system search field in the toolbar, on wide screens only.
+    @ViewBuilder
+    func toolbarSearch(_ enabled: Bool, text: Binding<String>, isPresented: Binding<Bool>,
+                       focus: FocusState<Bool>.Binding) -> some View {
+        if enabled {
+            searchable(text: text, isPresented: isPresented, prompt: "Ask your vault")
+                .searchFocused(focus)
+        } else {
+            self
+        }
     }
 }
