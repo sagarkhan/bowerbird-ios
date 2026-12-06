@@ -48,11 +48,17 @@ struct HomeView: View {
                     }
                 }
                 .background(Palette.ground)
-                .navigationTitle("Bowerbird")
+                // The greeting stands in for the title; "Home" is what back
+                // buttons on pushed screens say.
+                .navigationTitle("Home")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(removing: .title)
+                .toolbar { sidebarHeader }
                 .toolbar { homeToolbar }
                 .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
                 .navigationDestination(for: VaultCollection.self) { CollectionDetailView(collection: $0) }
             }
+            .sheet(isPresented: $editingProfile) { ProfileEditor() }
         }
     }
 
@@ -143,8 +149,8 @@ struct HomeView: View {
         .navigationSplitViewStyle(.balanced)
     }
 
-    /// The person's picture and a greeting, on the left like a sidebar
-    /// header, without a button background. Tapping it edits the profile.
+    /// The person's picture and a greeting, top left on Home in every
+    /// layout, without a button background. Tapping it edits the profile.
     @ToolbarContentBuilder
     private var sidebarHeader: some ToolbarContent {
         if #available(iOS 26.0, *) {
