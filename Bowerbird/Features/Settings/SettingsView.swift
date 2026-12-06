@@ -1,0 +1,192 @@
+import SwiftData
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(AppSettings.self) private var settings
+    @Query private var items: [Item]
+
+    @State private var exportURL: URL?
+    @State private var exporting = false
+    @State private var exportError: String?
+    @State private var showWelcome = false
+
+    private var totalBytes: Int64 {
+        Int64(items.flatMap { $0.attachments ?? [] }.reduce(0) { $0 + $1.byteCount })
+    }
+
+    var body: some View {
+        @Bindable var settings = settings
+        Form {
+            Section {
+                HStack(spacing: 8) {
+                    trust("On-device", "AI never leaves this iPhone")
+                    trust("No servers", settings.syncsWithICloud ? "Sync via your iCloud" : "Kept on this device")
+                    trust("No tracking", "Data not collected")
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
+                AppIconPicker()
+            } header: {
+                Text("App icon")
+            } footer: {
+                Text("Changes the icon on your Home Screen and in the App Library. Each icon has dark, clear and tinted looks too.")
+            }
+
+            Section("Appearance") {
+                Picker("Appearance", selection: $settings.appearance) {
+                    ForEach(Appearance.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
+
+            Section {
+                Toggle("Lock with \(AppLock.biometryName)", isOn: $settings.lockEnabled)
+                Toggle("Hide IDs and documents", isOn: $settings.hideSensitive)
+                Toggle("Keep on this device only", isOn: $settings.localOnly)
+            } header: {
+                Text("Privacy")
+            } footer: {
+                Text(settings.localOnly
+                     ? "Sync is off. Takes effect the next time you open Bowerbird."
+                     : "Hidden items need \(AppLock.biometryName) to open and never appear in Spotlight.")
+            }
+
+            Section {
+                LabeledContent("Items", value: "\(items.count)")
+                LabeledContent("Files", value: ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))
+                LabeledContent("iCloud sync", value: settings.syncsWithICloud ? "On" : "Off")
+                Button {
+                    export()
+                } label: {
+                    HStack {
+                        Label("Export everything", systemImage: "square.and.arrow.up")
+                        Spacer()
+                        if exporting { ProgressView() }
+                    }
+                }
+                .disabled(exporting || items.isEmpty)
+            } header: {
+                Text("Storage")
+            } footer: {
+                Text("Photos and files use your own iCloud space. Export gives you every original plus the text read from it, as a ZIP. Yours to keep.")
+            }
+
+            Section("About") {
+                LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+                Text("Free, with no ads, subscriptions or tracking.").foregroundStyle(Palette.secondary)
+                Button("Why Bowerbird?") { showWelcome = true }
+                #if DEBUG
+                Button("Add sample items") { SampleData.load(into: context) }
+                #endif
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.ground)
+        .navigationTitle("Settings")
+        .sheet(item: $exportURL) { url in
+            ShareSheet(items: [url]).presentationDetents([.medium, .large])
+        }
+        .alert("Couldn't export", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(exportError ?? "")
+        }
+        .fullScreenCover(isPresented: $showWelcome) { WelcomeView() }
+    }
+
+    private func trust(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.subheadline.weight(.bold))
+            Text(detail).font(.caption)
+        }
+        .foregroundStyle(Palette.tintSoftText)
+        .padding(12)
+        .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
+        .background(Palette.tintSoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func export() {
+        exporting = true
+        Task {
+            defer { exporting = false }
+            do { exportURL = try Exporter.exportAll(in: context) } catch { exportError = error.localizedDescription }
+        }
+    }
+}
+
+extension URL: @retroactive Identifiable {
+    public var id: String { absoluteString }
+}
+
+/// Teal (default), Satin and Olive. iOS confirms the change with its own alert.
+struct AppIconPicker: View {
+    @State private var current = AppIconManager.current
+    @State private var failed = false
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(AppIconChoice.allCases) { choice in
+                Button {
+                    guard choice != current else { return }
+                    let previous = current
+                    current = choice   // show the ring now; iOS's alert comes after
+                    Task {
+                        do {
+                            try await AppIconManager.set(choice)
+                        } catch {
+                            current = previous
+                            failed = true
+                        }
+                    }
+                } label: {
+                    VStack(spacing: 8) {
+                        Image(choice.previewImage)
+                            .resizable()
+                            .frame(width: 64, height: 64)
+                            .clipShape(RoundedRectangle(cornerRadius: 14.5, style: .continuous))
+                            .padding(3)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .strokeBorder(current == choice ? Palette.tint : .clear, lineWidth: 2.5)
+                            )
+                            .overlay(alignment: .bottomTrailing) {
+                                if current == choice {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.title3)
+                                        .symbolRenderingMode(.palette)
+                                        .foregroundStyle(Palette.onTint, Palette.tint)
+                                        .background(Circle().fill(Palette.card).padding(-2))
+                                        .offset(x: 6, y: 6)
+                                }
+                            }
+                        Text(choice.label)
+                            .font(.subheadline.weight(current == choice ? .bold : .medium))
+                            .foregroundStyle(Palette.text)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(choice.label) icon")
+                .accessibilityAddTraits(current == choice ? .isSelected : [])
+            }
+        }
+        .disabled(!AppIconManager.isSupported)
+        .alert("Couldn't change the icon", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+}
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}

@@ -1,0 +1,224 @@
+import SwiftData
+import SwiftUI
+
+struct LibraryView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \VaultCollection.sortIndex) private var collections: [VaultCollection]
+    @Query(filter: #Predicate<Item> { !$0.isInInbox }, sort: \Item.createdAt, order: .reverse) private var items: [Item]
+    @State private var editing: VaultCollection?
+    @State private var creating = false
+
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    kinds
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionTitle("Collections")
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(collections) { collection in
+                                NavigationLink(value: collection) { CollectionCard(collection: collection) }
+                                    .buttonStyle(.plain)
+                                    .contextMenu {
+                                        Button("Edit", systemImage: "pencil") { editing = collection }
+                                        Button("Delete collection", systemImage: "trash", role: .destructive) {
+                                            context.delete(collection)
+                                        }
+                                    }
+                            }
+                            Button { creating = true } label: {
+                                Label("New collection", systemImage: "plus")
+                                    .font(.subheadline.weight(.semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 92)
+                                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                        .strokeBorder(Palette.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    if !items.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            SectionTitle("Everything", trailing: "\(items.count)")
+                            ForEach(items.prefix(30)) { item in
+                                NavigationLink(value: item) { ItemRow(item: item) }
+                                    .buttonStyle(.plain)
+                                Divider()
+                            }
+                        }
+                    }
+                }
+                .padding(16)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
+            }
+            .background(Palette.ground)
+            .navigationTitle("Library")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { CaptureButton() } }
+            .navigationDestination(for: VaultCollection.self) { CollectionDetailView(collection: $0) }
+            .navigationDestination(for: ItemKind.self) { KindListView(kind: $0) }
+            .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
+            .sheet(item: $editing) { CollectionEditor(collection: $0) }
+            .sheet(isPresented: $creating) { CollectionEditor(collection: nil) }
+        }
+    }
+
+    private var kinds: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ItemKind.allCases) { kind in
+                    let count = items.filter { $0.kind == kind }.count
+                    if count > 0 {
+                        NavigationLink(value: kind) {
+                            Chip(text: "\(kind.pluralLabel) \(count)", symbol: kind.symbol)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct CollectionCard: View {
+    let collection: VaultCollection
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CollectionBadge(hue: collection.hue, glyph: collection.glyph)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(collection.name).font(.headline).foregroundStyle(Palette.text).lineLimit(1)
+                Text(collection.count == 1 ? "1 item" : "\(collection.count) items")
+                    .font(.subheadline).foregroundStyle(Palette.secondary)
+            }
+        }
+        .card(padding: 14, radius: 20)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct CollectionDetailView: View {
+    @Bindable var collection: VaultCollection
+    @State private var editing = false
+
+    private var items: [Item] {
+        (collection.items ?? []).sorted { ($0.isPinned ? 1 : 0, $0.createdAt) > ($1.isPinned ? 1 : 0, $1.createdAt) }
+    }
+
+    var body: some View {
+        List(items) { item in
+            NavigationLink(value: item) { ItemRow(item: item) }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.ground)
+        .overlay {
+            if items.isEmpty {
+                EmptyStateView(symbol: collection.glyph, title: "Nothing here yet",
+                               message: "Choose this collection on any item, or accept a suggestion in the Inbox.")
+            }
+        }
+        .navigationTitle(collection.name)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { Button("Edit") { editing = true } }
+        }
+        .sheet(isPresented: $editing) { CollectionEditor(collection: collection) }
+    }
+}
+
+struct KindListView: View {
+    let kind: ItemKind
+    @Query(filter: #Predicate<Item> { !$0.isInInbox }, sort: \Item.createdAt, order: .reverse) private var items: [Item]
+
+    var body: some View {
+        List(items.filter { $0.kind == kind }) { item in
+            NavigationLink(value: item) { ItemRow(item: item) }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.ground)
+        .navigationTitle(kind.pluralLabel)
+    }
+}
+
+struct CollectionEditor: View {
+    let collection: VaultCollection?
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query private var all: [VaultCollection]
+    @State private var name = ""
+    @State private var hue = CollectionHue.green
+    @State private var glyph = "tag"
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack(spacing: 12) {
+                        CollectionBadge(hue: hue, glyph: glyph, size: 44)
+                        TextField("Name", text: $name).font(.title3.weight(.semibold))
+                    }
+                }
+                Section("Color") {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8)) {
+                        ForEach(CollectionHue.allCases) { option in
+                            Button { hue = option } label: {
+                                Circle()
+                                    .fill(option.strong)
+                                    .frame(width: 30, height: 30)
+                                    .overlay(Circle().strokeBorder(Palette.text, lineWidth: hue == option ? 2.5 : 0).padding(-4))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(option.rawValue.capitalized)
+                            .accessibilityAddTraits(hue == option ? .isSelected : [])
+                        }
+                    }
+                    .padding(.vertical, 6)
+                }
+                Section("Symbol") {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 10) {
+                        ForEach(CollectionGlyph.all, id: \.self) { option in
+                            Button { glyph = option } label: {
+                                Image(systemName: option)
+                                    .frame(width: 40, height: 40)
+                                    .foregroundStyle(glyph == option ? hue.strong : Palette.secondary)
+                                    .background(glyph == option ? hue.soft : .clear, in: RoundedRectangle(cornerRadius: 10))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(option)
+                        }
+                    }
+                }
+            }
+            .navigationTitle(collection == nil ? "New collection" : "Edit collection")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save", action: save).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .onAppear {
+                if let collection {
+                    name = collection.name
+                    hue = collection.hue
+                    glyph = collection.glyph
+                } else {
+                    hue = CollectionHue.allCases[all.count % CollectionHue.allCases.count]
+                }
+            }
+        }
+    }
+
+    private func save() {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        if let collection {
+            collection.name = trimmed
+            collection.hue = hue
+            collection.glyph = glyph
+        } else {
+            context.insert(VaultCollection(name: trimmed, hue: hue, glyph: glyph, sortIndex: all.count))
+        }
+        try? context.save()
+        dismiss()
+    }
+}

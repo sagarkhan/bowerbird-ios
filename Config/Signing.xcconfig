@@ -1,0 +1,22 @@
+// Bowerbird signing settings. Change these, then pick your team in Xcode
+// (each target > Signing & Capabilities > Team).
+
+// Your Apple developer team.
+DEVELOPMENT_TEAM = 8G825225S4
+
+// Your own reverse-domain prefix. Apple lets only one account use a bundle ID,
+// so this must be unique to you. The app, the share extension, the app group
+// and the iCloud container are all built from it.
+BOWERBIRD_BUNDLE_PREFIX = com.cytrix.bowerbird
+
+// Free = free Apple ID (personal team): no iCloud sync, vault stays on device.
+// Paid = Apple Developer Program: iCloud sync through your CloudKit private database.
+BOWERBIRD_PLAN = Free
+
+// Built from the values above. No need to change.
+BOWERBIRD_APP_GROUP = group.$(BOWERBIRD_BUNDLE_PREFIX)
+BOWERBIRD_ICLOUD_CONTAINER = iCloud.$(BOWERBIRD_BUNDLE_PREFIX)
+BOWERBIRD_APP_ENTITLEMENTS = Config/Bowerbird-$(BOWERBIRD_PLAN).entitlements
+BOWERBIRD_ICLOUD_Free = NO
+BOWERBIRD_ICLOUD_Paid = YES
+BOWERBIRD_ICLOUD = $(BOWERBIRD_ICLOUD_$(BOWERBIRD_PLAN))

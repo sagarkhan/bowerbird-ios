@@ -1,0 +1,101 @@
+# Bowerbird
+
+A private vault for iPhone and iPad. Save photos, documents, links and notes
+without filing them, then find them by asking in plain language. Everything is
+read on the device. Sync uses your own iCloud (CloudKit private database);
+there is no Bowerbird server. Free, with no ads, purchases or subscriptions.
+
+## Requirements
+
+- Xcode 26 or later (the project uses Xcode 16+ synchronized folders)
+- iOS 18.0 or later to run
+- iOS 26 with Apple Intelligence for written answers and smart titles
+  (everything else works without it)
+
+## Setup
+
+1. Open `Config/Signing.xcconfig` and set:
+   - `DEVELOPMENT_TEAM` - your team ID
+   - `BOWERBIRD_BUNDLE_PREFIX` - a reverse-domain prefix that is yours. The
+     app, share extension, app group and iCloud container are all built from it.
+   - `BOWERBIRD_PLAN`
+     - `Free` - a free Apple ID (personal team). No iCloud; the vault stays on
+       the device.
+     - `Paid` - Apple Developer Program. Turns on CloudKit sync, push for sync,
+       and the iCloud container.
+2. Open `Bowerbird.xcodeproj`, choose the `Bowerbird` scheme and run.
+
+For the share sheet to hand items to the app, both targets need the same app
+group (`group.<prefix>`). Xcode creates it the first time you build with
+automatic signing.
+
+## Layout
+
+```
+Bowerbird/            The app
+  App/                Entry point, tabs, settings, lock
+  Model/              SwiftData models (CloudKit-safe), sample data
+  Services/           Reading (OCR, PDF, links), dates, search, reminders,
+                      Spotlight, import, export, app icons
+  Features/           One folder per screen
+  DesignSystem/       Shared components and item views
+BowerbirdShare/       Share extension: copies what you share into the app group
+Shared/               Code used by both targets (drop box, palette, config)
+Config/               xcconfig, Info.plists, entitlements
+Tools/make-icon.swift Draws the app icons
+```
+
+How a save moves through the app:
+
+1. Capture: the + menu, or the share extension writing a "drop" into the app
+   group folder.
+2. `Importer` turns it into an `Item` in the Inbox right away.
+3. `Processor` reads it in the background: text from photos and PDFs (Vision),
+   link titles (LinkPresentation), dates (`DateFinder`), tags and a suggested
+   collection (`Classifier`), and on iOS 26 a title and summary from Apple
+   Intelligence.
+4. The person checks it in the Inbox and confirms any suggested reminders.
+5. `AskEngine` answers questions with keyword, synonym and on-device
+   embedding search, citing the items it used.
+
+## Running with sample data
+
+In a Debug build, launch with `-sampleVault` to fill an empty vault with a few
+example items and skip the welcome screens:
+
+Xcode: Product > Scheme > Edit Scheme > Run > Arguments > add `-sampleVault`.
+
+Or from the command line:
+
+```bash
+xcrun simctl launch booted com.cytrix.bowerbird -sampleVault
+```
+
+Settings also has an "Add sample items" button in Debug builds.
+
+## App icons
+
+The icons are drawn in code. To regenerate the three icons (Teal, Satin, Olive)
+with their dark and tinted variants, and the previews used in Settings:
+
+```bash
+swift Tools/make-icon.swift
+```
+
+## Privacy
+
+- Nothing leaves the device except through your own iCloud when sync is on.
+- Items marked as IDs and documents need Face ID to open, never show in
+  Spotlight, and Ask never quotes their scanned text.
+- `PrivacyInfo.xcprivacy` declares no tracking and no collected data.
+
+## Known gaps
+
+- Apple Intelligence features only run on iOS 26 devices that support it; the
+  iOS 18 simulator shows the fallback answers.
+- Tested in the simulator: sharing a link from Safari, several photos from
+  Photos, and a PDF plus a text file from Files; OCR and link previews.
+  Not yet tested: real camera receipts, sharing from YouTube or Instagram,
+  CloudKit sync between devices.
+- The Mac app is not started yet. The iPad layout uses the adaptive sidebar
+  but hasn't been reviewed on a device.

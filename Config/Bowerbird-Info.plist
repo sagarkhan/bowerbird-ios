@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BowerbirdAppGroup</key>
+	<string>$(BOWERBIRD_APP_GROUP)</string>
+	<key>BowerbirdICloudContainer</key>
+	<string>$(BOWERBIRD_ICLOUD_CONTAINER)</string>
+	<key>BowerbirdICloudEnabled</key>
+	<string>$(BOWERBIRD_ICLOUD)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+</dict>
+</plist>
