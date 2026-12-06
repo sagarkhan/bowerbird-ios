@@ -47,5 +47,7 @@ enum Palette {
     static let text = Color(light: 0x121417, dark: 0xF3F1EC)
     static let secondary = Color(light: 0x4A505A, dark: 0xB4B0A8)
     static let separator = Color(light: 0xEEECE6, dark: 0x2E2C29)
+    /// A visible line between side-by-side panes.
+    static let rule = Color(light: 0xD9D6CE, dark: 0x3A3834)
     static let danger = Color(light: 0xB3261E, dark: 0xFF8A80)
 }

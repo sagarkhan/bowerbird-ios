@@ -10,6 +10,10 @@ struct SettingsView: View {
     @State private var exporting = false
     @State private var exportError: String?
     @State private var showWelcome = false
+    @State private var editingProfile = false
+    @State private var draftsShareNotes = AppConfig.draftsShareNotes
+    @State private var autoFile = AppConfig.autoFileCollections
+    @State private var autoKeep = AppConfig.autoKeepShares
 
     private var totalBytes: Int64 {
         Int64(items.flatMap { $0.attachments ?? [] }.reduce(0) { $0 + $1.byteCount })
@@ -18,6 +22,28 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var settings = settings
         Form {
+            Section {
+                Button { editingProfile = true } label: {
+                    HStack(spacing: 14) {
+                        ProfileAvatar(name: settings.profileName, photo: settings.profilePhoto, size: 52)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(settings.profileName.isEmpty ? "Add your name" : settings.profileName)
+                                .font(.headline)
+                                .foregroundStyle(Palette.text)
+                            Text("Name and photo")
+                                .font(.subheadline)
+                                .foregroundStyle(Palette.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
             Section {
                 HStack(spacing: 8) {
                     trust("On-device", "AI never leaves this iPhone")
@@ -56,6 +82,37 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Keep shared items automatically", isOn: $autoKeep)
+                    .onChange(of: autoKeep) { _, on in AppConfig.autoKeepShares = on }
+            } header: {
+                Text("Saving")
+            } footer: {
+                Text("Things you share from other apps go straight into your vault instead of waiting in the Inbox for you to tap Keep. Dates Bowerbird finds still show on the item for you to confirm.")
+            }
+
+            Section {
+                Toggle("Archive expired documents", isOn: $settings.autoArchiveExpired)
+                    .onChange(of: settings.autoArchiveExpired) { _, on in
+                        if on { Archiver.archiveExpired(in: context) }
+                    }
+            } footer: {
+                Text("When an expiry or warranty end date on an item has passed, it moves to the Archived collection. Nothing is deleted, and you can move it back any time.")
+            }
+
+            Section {
+                Toggle("Describe what you share", isOn: $draftsShareNotes)
+                    .onChange(of: draftsShareNotes) { _, on in AppConfig.draftsShareNotes = on }
+                Toggle("Sort into collections automatically", isOn: $autoFile)
+                    .onChange(of: autoFile) { _, on in AppConfig.autoFileCollections = on }
+            } header: {
+                Text("Apple Intelligence")
+            } footer: {
+                Text(SmartAssist.isAvailable
+                     ? "Descriptions: when you share to Bowerbird, Apple Intelligence reads it on this iPhone and writes a short description, kept under Text read on this device. Your note stays yours to write. The one-tap Save to Bowerbird action skips this.\n\nSorting: each new item goes into the collection that fits, chosen from your own collections and the built-in ones. You can move it any time."
+                     : "Needs an iPhone with Apple Intelligence turned on for descriptions. Without it, sorting uses simple keyword rules.")
+            }
+
+            Section {
                 LabeledContent("Items", value: "\(items.count)")
                 LabeledContent("Files", value: ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))
                 LabeledContent("iCloud sync", value: settings.syncsWithICloud ? "On" : "Off")
@@ -79,9 +136,6 @@ struct SettingsView: View {
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                 Text("Free, with no ads, subscriptions or tracking.").foregroundStyle(Palette.secondary)
                 Button("Why Bowerbird?") { showWelcome = true }
-                #if DEBUG
-                Button("Add sample items") { SampleData.load(into: context) }
-                #endif
             }
         }
         .scrollContentBackground(.hidden)
@@ -96,6 +150,7 @@ struct SettingsView: View {
             Text(exportError ?? "")
         }
         .fullScreenCover(isPresented: $showWelcome) { WelcomeView() }
+        .sheet(isPresented: $editingProfile) { ProfileEditor() }
     }
 
     private func trust(_ title: String, _ detail: String) -> some View {

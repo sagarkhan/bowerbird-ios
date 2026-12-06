@@ -5,6 +5,7 @@ import SwiftUI
 /// the matched text and says it ran on this device.
 struct AskView: View {
     @Environment(Router.self) private var router
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Query(sort: \Item.createdAt, order: .reverse) private var items: [Item]
 
     @State private var query = ""
@@ -12,9 +13,13 @@ struct AskView: View {
     @State private var answer: AskEngine.Answer?
     @State private var isAnswering = false
     @State private var answeredFor = ""
+    /// The search field is active (focused, keyboard up).
+    @State private var searching = false
+    /// The search field has the keyboard.
+    @FocusState private var fieldFocused: Bool
 
-    private let examples = ["Where's my passport?", "When does my warranty end?", "Wi-Fi password",
-                            "Where did I park?", "Receipts from last month", "That pasta recipe"]
+    /// Questions about things actually saved here.
+    private var examples: [String] { AskSuggestions.questions(from: items) }
 
     var body: some View {
         NavigationStack {
@@ -37,11 +42,20 @@ struct AskView: View {
                             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                             .listRowBackground(Palette.aiSoft)
                     }
-                    Section(matches.isEmpty ? "No matches" : "Matches") {
-                        ForEach(matches) { match in
-                            NavigationLink(value: match.item) {
-                                ItemRow(item: match.item, snippet: match.snippet, terms: AskEngine.terms(for: query))
-                            }
+                    let current = matches.filter { !$0.item.isArchived }
+                    let archived = matches.filter(\.item.isArchived)
+                    if !current.isEmpty || archived.isEmpty {
+                        Section(current.isEmpty ? "No matches" : "Matches") {
+                            ForEach(current) { matchRow($0) }
+                        }
+                    }
+                    if !archived.isEmpty {
+                        Section {
+                            ForEach(archived) { matchRow($0) }
+                        } header: {
+                            Label("Archived", systemImage: "archivebox")
+                        } footer: {
+                            Text("These have expired or were archived. They're kept in case you need them.")
                         }
                     }
                 }
@@ -49,8 +63,31 @@ struct AskView: View {
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
             .navigationTitle("Ask")
-            .searchable(text: $query, placement: .automatic, prompt: "Ask your vault")
+            .searchable(text: $query, isPresented: $searching, placement: searchPlacement, prompt: "Ask your vault")
+            .searchFocused($fieldFocused)
             .onSubmit(of: .search) { submit() }
+            .scrollDismissesKeyboard(.immediately)
+            .onChange(of: searching) { _, active in
+                if !active { hideKeyboard() }
+            }
+            .onChange(of: fieldFocused) { _, focused in
+                // The close (X) button, submitting or scrolling only take
+                // focus away; on a narrow screen, while the search stays
+                // presented, the system focuses the field again and the
+                // keyboard never leaves, so end the presentation too. On a
+                // wide screen ending it would blank the field, so the question
+                // you asked would no longer show; there the keyboard stays
+                // away without it.
+                if !focused {
+                    if sizeClass == .compact { searching = false }
+                    hideKeyboard()
+                }
+            }
+            .onChange(of: query) { old, new in
+                // The clear button empties the field in one step and leaves the
+                // keyboard over the tab bar. Treat it as done searching.
+                if new.isEmpty && old.count > 1 { searching = false }
+            }
             .task(id: query) {
                 if answeredFor != query {
                     answer = nil
@@ -63,6 +100,19 @@ struct AskView: View {
             .onChange(of: router.askQuery) { _, _ in takeRoutedQuery() }
             .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
         }
+    }
+
+    private func matchRow(_ match: AskEngine.Match) -> some View {
+        NavigationLink(value: match.item) {
+            ItemRow(item: match.item, snippet: match.snippet, terms: AskEngine.terms(for: query),
+                    showsCollection: true)
+        }
+    }
+
+    /// On a narrow screen (iPhone, folded Duo) the default drawer hides until
+    /// you pull down; Ask is the whole point of this tab, so keep it showing.
+    private var searchPlacement: SearchFieldPlacement {
+        sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .automatic
     }
 
     private var answerCard: some View {
@@ -85,6 +135,11 @@ struct AskView: View {
                                 .frame(width: 20, height: 20)
                                 .background(Palette.ai, in: Circle())
                             Text(source.item.displayTitle).font(.subheadline.weight(.semibold))
+                            if source.item.isArchived {
+                                Text("Archived")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Palette.time)
+                            }
                             Spacer()
                         }
                     }
@@ -105,6 +160,7 @@ struct AskView: View {
     private func submit() {
         let question = query
         guard !question.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        hideKeyboard()
         matches = AskEngine.search(question, in: items)
         answeredFor = question
         isAnswering = true
@@ -114,5 +170,15 @@ struct AskView: View {
             answer = result
             isAnswering = false
         }
+    }
+}
+
+/// Puts the keyboard away without leaving the search, so the answer and the
+/// tab bar are in view.
+@MainActor
+func hideKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    for scene in UIApplication.shared.connectedScenes {
+        (scene as? UIWindowScene)?.windows.forEach { $0.endEditing(true) }
     }
 }

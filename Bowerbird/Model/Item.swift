@@ -76,6 +76,9 @@ final class Item {
     var isInInbox: Bool = true
     var isSensitive: Bool = false
     var isPinned: Bool = false
+    /// When it was moved to Archived because it expired. Set once, so an
+    /// item the person moves back out isn't archived again.
+    var archivedAt: Date?
     /// 0 until the background reader has run. Raise `Processor.version` to re-run.
     var processedVersion: Int = 0
     @Attribute(.externalStorage) var thumbnailData: Data?

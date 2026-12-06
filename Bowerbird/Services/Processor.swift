@@ -48,7 +48,7 @@ final class Processor {
                 if item.title.isEmpty { item.title = result.title }
                 if item.siteName.isEmpty { item.siteName = result.siteName }
                 if item.thumbnailData == nil { item.thumbnailData = result.thumbnail }
-                text = result.title
+                text = [result.title, result.author].filter { !$0.isEmpty }.joined(separator: "\n")
             }
         case .photo:
             for attachment in attachments.prefix(8) {
@@ -99,14 +99,34 @@ final class Processor {
             if item.title.isEmpty || item.title == Classifier.title(for: item, text: item.extractedText) {
                 item.title = insight.title
             }
-            item.summary = insight.summary
+            // Keep a description written when it was shared.
+            if item.summary.isEmpty { item.summary = insight.summary }
             item.tags = item.tags + insight.tags
         }
+
+        if item.collection == nil, AppConfig.autoFileCollections { await file(item, rule: suggestion.collection, in: context) }
 
         suggestReminders(for: item, in: context)
         item.processedVersion = Processor.version
         item.touch()
         Spotlight.index(item)
+    }
+
+    /// Puts the item in a collection without asking. Apple Intelligence picks
+    /// from the person's own collections and the built-in ones; without it,
+    /// the keyword rules decide.
+    private func file(_ item: Item, rule: String, in context: ModelContext) async {
+        var name = rule
+        if SmartAssist.isAvailable, !item.isSensitive || rule.isEmpty {
+            let existing = ((try? context.fetch(FetchDescriptor<VaultCollection>())) ?? []).map(\.name)
+            let choices = Array(NSOrderedSet(array: existing + CollectionPreset.all.map(\.name))).compactMap { $0 as? String }
+            let about = [item.kind.label, item.title, item.siteName, item.summary, item.note,
+                         String(item.extractedText.prefix(1500))].filter { !$0.isEmpty }.joined(separator: "\n")
+            if let chosen = await SmartAssist.collection(for: about, choices: choices) { name = chosen }
+        }
+        guard !name.isEmpty else { return }
+        item.collection = VaultCollection.findOrCreate(named: name, in: context)
+        item.suggestedCollection = ""
     }
 
     private func suggestReminders(for item: Item, in context: ModelContext) {

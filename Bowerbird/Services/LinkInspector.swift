@@ -7,6 +7,8 @@ enum LinkInspector {
     struct Result {
         var title: String = ""
         var siteName: String = ""
+        /// Channel or account that posted it, when the site says.
+        var author: String = ""
         var thumbnail: Data?
     }
 
@@ -14,10 +16,18 @@ enum LinkInspector {
         var result = Result(siteName: siteName(for: url))
         let provider = LPMetadataProvider()
         provider.timeout = 12
-        guard let metadata = try? await provider.startFetchingMetadata(for: url) else { return result }
-        result.title = metadata.title ?? ""
-        if let imageProvider = metadata.imageProvider ?? metadata.iconProvider {
-            result.thumbnail = await loadImage(imageProvider)
+        async let embed = LinkFacts.oEmbed(for: url)
+        if let metadata = try? await provider.startFetchingMetadata(for: url) {
+            result.title = metadata.title ?? ""
+            if let imageProvider = metadata.imageProvider ?? metadata.iconProvider {
+                result.thumbnail = await loadImage(imageProvider)
+            }
+        }
+        // LinkPresentation gives the channel name as a YouTube video's title;
+        // the site's own oEmbed answer has the real title.
+        if let embed = await embed {
+            if !embed.title.isEmpty { result.title = embed.title }
+            result.author = embed.author
         }
         return result
     }
@@ -31,22 +41,5 @@ enum LinkInspector {
         }
     }
 
-    /// Friendly names for the places people save from most.
-    static func siteName(for url: URL) -> String {
-        guard var host = url.host()?.lowercased() else { return "" }
-        for prefix in ["www.", "m.", "mobile."] where host.hasPrefix(prefix) {
-            host.removeFirst(prefix.count)
-        }
-        let known: [String: String] = [
-            "youtube.com": "YouTube", "youtu.be": "YouTube", "instagram.com": "Instagram",
-            "facebook.com": "Facebook", "fb.watch": "Facebook", "tiktok.com": "TikTok",
-            "x.com": "X", "twitter.com": "X", "threads.net": "Threads", "reddit.com": "Reddit",
-            "linkedin.com": "LinkedIn", "pinterest.com": "Pinterest", "apple.com": "Apple",
-            "maps.apple.com": "Apple Maps", "maps.google.com": "Google Maps", "amazon.com": "Amazon",
-            "github.com": "GitHub", "medium.com": "Medium", "substack.com": "Substack",
-        ]
-        if let name = known[host] { return name }
-        if let match = known.first(where: { host.hasSuffix("." + $0.key) }) { return match.value }
-        return host
-    }
+    static func siteName(for url: URL) -> String { LinkFacts.siteName(for: url) }
 }

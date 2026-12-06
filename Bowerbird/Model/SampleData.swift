@@ -68,6 +68,18 @@ enum SampleData {
                           eventDate: calendar.date(byAdding: .day, value: 27, to: now)!, eventLabel: "Renews")
         r2.item = insurance
         context.insert(r2)
+
+        let gym = Item(kind: .document, title: "Gym membership card")
+        gym.extractedText = "CITY GYM MEMBER CARD Valid until \(calendar.date(byAdding: .day, value: -12, to: now)!.formatted(date: .long, time: .omitted))"
+        gym.collection = ids
+        gym.isInInbox = false
+        gym.processedVersion = Processor.version
+        context.insert(gym)
+        let expired = calendar.date(byAdding: .day, value: -12, to: now)!
+        let r3 = Reminder(title: "Gym membership expires", dueDate: calendar.date(byAdding: .day, value: -30, to: expired)!,
+                          eventDate: expired, eventLabel: "Expires", confirmed: true)
+        r3.item = gym
+        context.insert(r3)
         try? context.save()
     }
 

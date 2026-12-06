@@ -31,9 +31,27 @@ enum SmartAssist {
         return nil
     }
 
-    /// One or two sentences answering the question from the sources only,
-    /// citing them as [1], [2].
-    static func answer(question: String, sources: [String]) async -> String? {
+    /// The best collection for an item from the given names: "" for none of
+    /// them, nil when the model can't say.
+    static func collection(for item: String, choices: [String]) async -> String? {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) {
+            return await ModelBridge.collection(for: item, choices: choices)
+        }
+        #endif
+        return nil
+    }
+
+    struct WrittenAnswer {
+        var text: String
+        /// False when the sources don't answer the question.
+        var found: Bool
+        /// 1-based numbers of the sources the answer used.
+        var sources: [Int]
+    }
+
+    /// One or two sentences answering the question from the sources only.
+    static func answer(question: String, sources: [String]) async -> WrittenAnswer? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
             return await ModelBridge.answer(question: question, sources: sources)
@@ -56,7 +74,41 @@ struct GeneratedInsight {
 }
 
 @available(iOS 26.0, *)
+@Generable
+struct GeneratedAnswer {
+    @Guide(description: "True only if the sources clearly answer the question")
+    var found: Bool
+    @Guide(description: "One or two short sentences answering the question, copying names, dates, amounts and codes exactly from the sources")
+    var answer: String
+    @Guide(description: "Numbers of the sources the answer comes from, such as [1]")
+    var sources: [Int]
+}
+
+@available(iOS 26.0, *)
+@Generable
+struct ChosenCollection {
+    @Guide(description: "The one collection name from the list that fits best, copied exactly, or None")
+    var collection: String
+}
+
+@available(iOS 26.0, *)
 private enum ModelBridge {
+    static func collection(for item: String, choices: [String]) async -> String? {
+        guard SystemLanguageModel.default.isAvailable, !choices.isEmpty else { return nil }
+        let session = LanguageModelSession(instructions: """
+            You file a person's saved items into their collections. Pick the single collection \
+            the item clearly belongs in, from the list only. If none clearly fits, answer None. \
+            Receipts are proofs of purchase. Warranties are guarantees and product registrations. \
+            IDs and docs are passports, licences and official documents.
+            """)
+        let prompt = "Collections: \(choices.joined(separator: ", "))\n\nItem:\n\(item)"
+        guard let response = try? await session.respond(to: prompt, generating: ChosenCollection.self,
+                                                        options: GenerationOptions(sampling: .greedy)) else { return nil }
+        let picked = response.content.collection.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Anything not on the list, "None" included, files nowhere.
+        return choices.first { $0.caseInsensitiveCompare(picked) == .orderedSame } ?? ""
+    }
+
     static func insight(kind: String, title: String, text: String) async -> SmartAssist.Insight? {
         guard SystemLanguageModel.default.isAvailable, !text.isEmpty || !title.isEmpty else { return nil }
         let session = LanguageModelSession(instructions: """
@@ -69,16 +121,22 @@ private enum ModelBridge {
         return SmartAssist.Insight(title: value.title, summary: value.summary, tags: value.tags)
     }
 
-    static func answer(question: String, sources: [String]) async -> String? {
+    static func answer(question: String, sources: [String]) async -> SmartAssist.WrittenAnswer? {
         guard SystemLanguageModel.default.isAvailable, !sources.isEmpty else { return nil }
         let session = LanguageModelSession(instructions: """
-            Answer the person's question using only the numbered sources from their own vault. \
-            Reply in one or two short sentences and cite sources like [1]. \
-            If the sources don't contain the answer, say you couldn't find it.
+            Answer the person's question about their own saved items, using only the numbered sources. \
+            Copy names, dates, amounts, codes and places exactly as written. Never guess or add facts. \
+            "Saved on" is when they saved it, not a date from the item. \
+            If the sources don't clearly answer the question, set found to false.
             """)
         let numbered = sources.enumerated().map { "[\($0.offset + 1)] \($0.element)" }.joined(separator: "\n\n")
         let prompt = "Question: \(question)\n\nSources:\n\(numbered)"
-        return try? await session.respond(to: prompt).content
+        guard let response = try? await session.respond(to: prompt, generating: GeneratedAnswer.self,
+                                                        options: GenerationOptions(sampling: .greedy)) else { return nil }
+        let value = response.content
+        let text = value.answer.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        return SmartAssist.WrittenAnswer(text: text, found: value.found, sources: value.sources)
     }
 }
 #endif

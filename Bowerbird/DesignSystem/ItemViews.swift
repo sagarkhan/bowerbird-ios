@@ -36,6 +36,8 @@ struct ItemRow: View {
     let item: Item
     var snippet: String? = nil
     var terms: [String] = []
+    /// Shows which collection it's in, for search results.
+    var showsCollection = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -48,6 +50,7 @@ struct ItemRow: View {
                 Text(item.subtitle)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondary)
+                if showsCollection { collectionTag }
                 if let snippet, !snippet.isEmpty {
                     HighlightedText(text: snippet, terms: terms)
                         .font(.footnote)
@@ -76,6 +79,40 @@ struct ItemRow: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// The collection's glyph and name in its colour. Archived items say so
+    /// plainly, with the date they expired when there is one.
+    @ViewBuilder
+    private var collectionTag: some View {
+        if item.isArchived {
+            HStack(spacing: 4) {
+                Image(systemName: "archivebox.fill").imageScale(.small)
+                if let expired = Archiver.expiredDate(of: item) {
+                    Text("Archived · expired \(expired.formatted(.dateTime.day().month(.abbreviated).year()))")
+                } else {
+                    Text("Archived")
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Palette.time)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Palette.time.opacity(0.12), in: Capsule())
+            .accessibilityElement(children: .combine)
+        } else if let collection = item.collection {
+            HStack(spacing: 4) {
+                Image(systemName: collection.glyph).imageScale(.small)
+                Text(collection.name)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(collection.hue.strong)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(collection.hue.soft, in: Capsule())
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("In \(collection.name)")
+        }
     }
 }
 

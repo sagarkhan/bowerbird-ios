@@ -39,13 +39,9 @@ struct LibraryView: View {
                         }
                     }
                     if !items.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 10) {
                             SectionTitle("Everything", trailing: "\(items.count)")
-                            ForEach(items.prefix(30)) { item in
-                                NavigationLink(value: item) { ItemRow(item: item) }
-                                    .buttonStyle(.plain)
-                                Divider()
-                            }
+                            ItemBrowser(items: items)
                         }
                     }
                 }
@@ -55,7 +51,10 @@ struct LibraryView: View {
             }
             .background(Palette.ground)
             .navigationTitle("Library")
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { CaptureButton() } }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { BrowseMenu() }
+                ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
+            }
             .navigationDestination(for: VaultCollection.self) { CollectionDetailView(collection: $0) }
             .navigationDestination(for: ItemKind.self) { KindListView(kind: $0) }
             .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
@@ -102,15 +101,13 @@ struct CollectionDetailView: View {
     @Bindable var collection: VaultCollection
     @State private var editing = false
 
-    private var items: [Item] {
-        (collection.items ?? []).sorted { ($0.isPinned ? 1 : 0, $0.createdAt) > ($1.isPinned ? 1 : 0, $1.createdAt) }
-    }
+    private var items: [Item] { collection.items ?? [] }
 
     var body: some View {
-        List(items) { item in
-            NavigationLink(value: item) { ItemRow(item: item) }
+        ScrollView {
+            ItemBrowser(items: items, context: .collection)
+                .padding(16)
         }
-        .scrollContentBackground(.hidden)
         .background(Palette.ground)
         .overlay {
             if items.isEmpty {
@@ -120,6 +117,7 @@ struct CollectionDetailView: View {
         }
         .navigationTitle(collection.name)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { BrowseMenu(context: .collection) }
             ToolbarItem(placement: .topBarTrailing) { Button("Edit") { editing = true } }
         }
         .sheet(isPresented: $editing) { CollectionEditor(collection: collection) }
@@ -131,23 +129,28 @@ struct KindListView: View {
     @Query(filter: #Predicate<Item> { !$0.isInInbox }, sort: \Item.createdAt, order: .reverse) private var items: [Item]
 
     var body: some View {
-        List(items.filter { $0.kind == kind }) { item in
-            NavigationLink(value: item) { ItemRow(item: item) }
+        ScrollView {
+            ItemBrowser(items: items.filter { $0.kind == kind }, context: .kind)
+                .padding(16)
         }
-        .scrollContentBackground(.hidden)
         .background(Palette.ground)
         .navigationTitle(kind.pluralLabel)
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { BrowseMenu(context: .kind) } }
     }
 }
 
 struct CollectionEditor: View {
     let collection: VaultCollection?
+    /// Called with the collection a new one was saved as, so the caller can
+    /// file an item in it.
+    var onCreate: ((VaultCollection) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var all: [VaultCollection]
     @State private var name = ""
     @State private var hue = CollectionHue.green
     @State private var glyph = "tag"
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -155,7 +158,11 @@ struct CollectionEditor: View {
                 Section {
                     HStack(spacing: 12) {
                         CollectionBadge(hue: hue, glyph: glyph, size: 44)
-                        TextField("Name", text: $name).font(.title3.weight(.semibold))
+                        TextField("Name", text: $name)
+                            .font(.title3.weight(.semibold))
+                            .focused($nameFocused)
+                            .submitLabel(.done)
+                            .onSubmit { if !name.trimmingCharacters(in: .whitespaces).isEmpty { save() } }
                     }
                 }
                 Section("Color") {
@@ -204,6 +211,7 @@ struct CollectionEditor: View {
                     glyph = collection.glyph
                 } else {
                     hue = CollectionHue.allCases[all.count % CollectionHue.allCases.count]
+                    nameFocused = true
                 }
             }
         }
@@ -215,8 +223,13 @@ struct CollectionEditor: View {
             collection.name = trimmed
             collection.hue = hue
             collection.glyph = glyph
+        } else if let existing = all.first(where: { $0.name.caseInsensitiveCompare(trimmed) == .orderedSame }) {
+            // Same name as one that exists: use that rather than make a twin.
+            onCreate?(existing)
         } else {
-            context.insert(VaultCollection(name: trimmed, hue: hue, glyph: glyph, sortIndex: all.count))
+            let created = VaultCollection(name: trimmed, hue: hue, glyph: glyph, sortIndex: all.count)
+            context.insert(created)
+            onCreate?(created)
         }
         try? context.save()
         dismiss()

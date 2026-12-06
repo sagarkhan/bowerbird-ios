@@ -38,7 +38,7 @@ struct RootView: View {
         .overlay {
             if lock.isLocked { LockScreen() }
         }
-        .fullScreenCover(isPresented: Binding(get: { !settings.hasSeenWelcome }, set: { settings.hasSeenWelcome = !$0 })) {
+        .fullScreenCover(isPresented: Binding(get: { !settings.hasSeenWelcome || settings.needsProfile }, set: { _ in })) {
             WelcomeView()
         }
         .sheet(item: openItem) { item in
@@ -73,6 +73,7 @@ struct RootView: View {
     private func refresh() {
         Importer.importDrops(in: context)
         processor.run(in: context)
+        if settings.autoArchiveExpired { Archiver.archiveExpired(in: context) }
     }
 
     private var openItem: Binding<Item?> {

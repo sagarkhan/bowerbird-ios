@@ -16,6 +16,7 @@ struct ItemDetailView: View {
     @State private var previewURL: URL?
     @State private var showText = false
     @State private var confirmDelete = false
+    @State private var creatingCollection = false
 
     private var isHidden: Bool { item.isSensitive && settings.hideSensitive && !unlocked }
 
@@ -123,6 +124,7 @@ struct ItemDetailView: View {
                     Button(collection.name, systemImage: collection.glyph) { item.collection = collection }
                 }
                 Divider()
+                Button("New collection…", systemImage: "plus") { creatingCollection = true }
                 ForEach(CollectionPreset.all.filter { preset in !collections.contains { $0.name == preset.name } }, id: \.name) { preset in
                     Button("New: \(preset.name)", systemImage: preset.glyph) {
                         item.collection = VaultCollection.findOrCreate(named: preset.name, in: context)
@@ -142,6 +144,12 @@ struct ItemDetailView: View {
             }
         }
         .card(padding: 14)
+        .sheet(isPresented: $creatingCollection) {
+            CollectionEditor(collection: nil) { created in
+                item.collection = created
+                item.suggestedCollection = ""
+            }
+        }
     }
 
     @ViewBuilder

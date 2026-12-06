@@ -45,6 +45,16 @@ final class AppSettings {
     /// Applies on next launch: the vault store is opened once.
     var localOnly: Bool { didSet { defaults.set(localOnly, forKey: "localOnly") } }
     var hasSeenWelcome: Bool { didSet { defaults.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
+    /// What the person asked to be called. Kept on this device only.
+    var profileName: String { didSet { defaults.set(profileName, forKey: "profileName") } }
+    /// A small square JPEG, or nil for initials.
+    var profilePhoto: Data? { didSet { defaults.set(profilePhoto, forKey: "profilePhoto") } }
+
+    /// Items whose expiry date has passed go into the Archived collection.
+    var autoArchiveExpired: Bool { didSet { defaults.set(autoArchiveExpired, forKey: "autoArchiveExpired") } }
+
+    /// The welcome asks for a name before the app opens.
+    var needsProfile: Bool { profileName.trimmingCharacters(in: .whitespaces).isEmpty }
 
     /// True when this build has iCloud, the person hasn't turned it off and
     /// they're signed in to iCloud.
@@ -58,6 +68,9 @@ final class AppSettings {
         hideSensitive = defaults.object(forKey: "hideSensitive") as? Bool ?? true
         localOnly = defaults.bool(forKey: "localOnly")
         hasSeenWelcome = defaults.bool(forKey: "hasSeenWelcome")
+        profileName = defaults.string(forKey: "profileName") ?? ""
+        profilePhoto = defaults.data(forKey: "profilePhoto")
+        autoArchiveExpired = defaults.bool(forKey: "autoArchiveExpired")
     }
 }
 

@@ -40,7 +40,7 @@ enum CollectionGlyph {
     static let all = [
         "receipt", "checkmark.shield", "person.text.rectangle", "airplane", "car",
         "fork.knife", "house", "book.closed", "heart.text.square", "graduationcap",
-        "wrench.and.screwdriver", "gift", "pawprint", "leaf", "tag", "star",
+        "wrench.and.screwdriver", "gift", "pawprint", "leaf", "tag", "star", "archivebox",
     ]
 }
 

@@ -16,6 +16,9 @@ struct ShareDrop: Codable, Identifiable {
     var id = UUID()
     var createdAt = Date()
     var note = ""
+    /// A description Apple Intelligence wrote on this device. Kept apart
+    /// from the person's own note. Optional so older drops still decode.
+    var aiNote: String?
     var parts: [Part] = []
 }
 

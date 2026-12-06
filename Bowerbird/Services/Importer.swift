@@ -113,6 +113,7 @@ enum Importer {
     @discardableResult
     static func importDrops(in context: ModelContext) -> Int {
         var count = 0
+        let keep = AppConfig.autoKeepShares
         for (drop, dir) in DropBox.pending() {
             for part in drop.parts {
                 switch part.kind {
@@ -120,14 +121,18 @@ enum Importer {
                     if let string = part.url, let url = URL(string: string) {
                         let item = link(url, note: drop.note, in: context)
                         item.createdAt = drop.createdAt
+                        if keep { item.isInInbox = false }
                         if let title = part.text { item.title = title }
+                        if let aiNote = drop.aiNote { item.summary = aiNote }
                         count += 1
                     }
                 case .text:
                     if let text = part.text, !text.isEmpty {
                         let item = note(text, in: context)
                         item.createdAt = drop.createdAt
+                        if keep { item.isInInbox = false }
                         if !drop.note.isEmpty { item.note = drop.note + "\n\n" + text }
+                        if let aiNote = drop.aiNote { item.summary = aiNote }
                         count += 1
                     }
                 case .file:
@@ -137,6 +142,8 @@ enum Importer {
                     let type = part.typeIdentifier.flatMap { UTType($0) } ?? UTType(filenameExtension: url.pathExtension) ?? .data
                     let item = self.data(data, filename: name, type: type, note: drop.note, in: context)
                     item.createdAt = drop.createdAt
+                    if keep { item.isInInbox = false }
+                    if let aiNote = drop.aiNote { item.summary = aiNote }
                     count += 1
                 }
             }
