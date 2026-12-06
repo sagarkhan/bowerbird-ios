@@ -7,6 +7,8 @@ struct LibraryView: View {
     @Query(filter: #Predicate<Item> { !$0.isInInbox }, sort: \Item.createdAt, order: .reverse) private var items: [Item]
     @State private var editing: VaultCollection?
     @State private var creating = false
+    @State private var selecting = false
+    @State private var selected = Set<PersistentIdentifier>()
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -50,11 +52,17 @@ struct LibraryView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Palette.ground)
-            .navigationTitle("Library")
+            .navigationTitle(selecting ? selectionTitle(selected) : "Library")
+            .navigationBarTitleDisplayMode(selecting ? .inline : .automatic)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { BrowseMenu() }
-                ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
+                if !selecting {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        BrowseMenu(onSelect: items.isEmpty ? nil : { selecting = true })
+                    }
+                    ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
+                }
             }
+            .selectAndShare(items, selecting: $selecting, selected: $selected)
             .navigationDestination(for: VaultCollection.self) { CollectionDetailView(collection: $0) }
             .navigationDestination(for: ItemKind.self) { KindListView(kind: $0) }
             .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
@@ -100,6 +108,8 @@ struct CollectionCard: View {
 struct CollectionDetailView: View {
     @Bindable var collection: VaultCollection
     @State private var editing = false
+    @State private var selecting = false
+    @State private var selected = Set<PersistentIdentifier>()
 
     private var items: [Item] { collection.items ?? [] }
 
@@ -115,27 +125,45 @@ struct CollectionDetailView: View {
                                message: "Choose this collection on any item, or accept a suggestion in the Inbox.")
             }
         }
-        .navigationTitle(collection.name)
+        .navigationTitle(selecting ? selectionTitle(selected) : collection.name)
+        .navigationBarBackButtonHidden(selecting)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { BrowseMenu(context: .collection) }
-            ToolbarItem(placement: .topBarTrailing) { Button("Edit") { editing = true } }
+            if !selecting {
+                ToolbarItem(placement: .topBarTrailing) {
+                    BrowseMenu(context: .collection, onSelect: items.isEmpty ? nil : { selecting = true })
+                }
+                ToolbarItem(placement: .topBarTrailing) { Button("Edit") { editing = true } }
+            }
         }
+        .selectAndShare(items, selecting: $selecting, selected: $selected)
         .sheet(isPresented: $editing) { CollectionEditor(collection: collection) }
     }
 }
 
 struct KindListView: View {
     let kind: ItemKind
-    @Query(filter: #Predicate<Item> { !$0.isInInbox }, sort: \Item.createdAt, order: .reverse) private var items: [Item]
+    @Query(filter: #Predicate<Item> { !$0.isInInbox }, sort: \Item.createdAt, order: .reverse) private var all: [Item]
+    @State private var selecting = false
+    @State private var selected = Set<PersistentIdentifier>()
+
+    private var items: [Item] { all.filter { $0.kind == kind } }
 
     var body: some View {
         ScrollView {
-            ItemBrowser(items: items.filter { $0.kind == kind }, context: .kind)
+            ItemBrowser(items: items, context: .kind)
                 .padding(16)
         }
         .background(Palette.ground)
-        .navigationTitle(kind.pluralLabel)
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { BrowseMenu(context: .kind) } }
+        .navigationTitle(selecting ? selectionTitle(selected) : kind.pluralLabel)
+        .navigationBarBackButtonHidden(selecting)
+        .toolbar {
+            if !selecting {
+                ToolbarItem(placement: .topBarTrailing) {
+                    BrowseMenu(context: .kind, onSelect: items.isEmpty ? nil : { selecting = true })
+                }
+            }
+        }
+        .selectAndShare(items, selecting: $selecting, selected: $selected)
     }
 }
 

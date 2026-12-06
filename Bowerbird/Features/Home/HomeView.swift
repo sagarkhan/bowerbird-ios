@@ -13,10 +13,19 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(AppSettings.self) private var settings
     @State private var editingProfile = false
+    /// Choosing recent saves to share.
+    @State private var selecting = false
+    @State private var selected = Set<PersistentIdentifier>()
     @Query(sort: \VaultCollection.sortIndex) private var collections: [VaultCollection]
     @State private var openCollection: VaultCollection?
     @State private var detailPath = NavigationPath()
     @SceneStorage("home.sidebarHidden") private var sidebarHidden = false
+    /// Upright, the sidebar floats over the saves instead of sitting beside
+    /// them, so choosing something there should put it away.
+    @State private var sidebarFloats = false
+    /// The floating sidebar was put away. Kept apart from `sidebarHidden` so
+    /// turning the device back to landscape brings the sidebar back.
+    @State private var floatingSidebarClosed = false
     @Query(sort: \Item.createdAt, order: .reverse) private var items: [Item]
     @Query(filter: #Predicate<Reminder> { $0.isConfirmed && !$0.isDone }, sort: \Reminder.dueDate)
     private var upcoming: [Reminder]
@@ -45,6 +54,7 @@ struct HomeView: View {
                         }
                     } else {
                         compactLayout
+                            .selectAndShare(recent(12), selecting: $selecting, selected: $selected)
                     }
                 }
                 .background(Palette.ground)
@@ -53,7 +63,7 @@ struct HomeView: View {
                 .navigationTitle("Home")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(removing: .title)
-                .toolbar { sidebarHeader }
+                .toolbar { if !selecting { sidebarHeader } }
                 .toolbar { homeToolbar }
                 .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
                 .navigationDestination(for: VaultCollection.self) { CollectionDetailView(collection: $0) }
@@ -64,17 +74,23 @@ struct HomeView: View {
 
     @ToolbarContentBuilder
     private var homeToolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            NavigationLink { SettingsView() } label: {
-                Label("Settings", systemImage: "gearshape")
+        // While choosing saves, Select All, Share and Done take the bar.
+        if !selecting {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { SettingsView() } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
+            // Recent saves only: an open collection adds its own menu.
+            if shownCollection == nil && !kept.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) { BrowseMenu { selecting = true } }
             }
         }
-        ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
-        // Recent saves only: an open collection adds its own menu.
-        if shownCollection == nil && !kept.isEmpty {
-            ToolbarItem(placement: .topBarTrailing) { BrowseMenu() }
-        }
     }
+
+    /// The saves under "Recently saved".
+    private func recent(_ limit: Int) -> [Item] { Array(kept.prefix(limit)) }
 
     private var compactLayout: some View {
         ScrollView {
@@ -147,6 +163,10 @@ struct HomeView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .onGeometryChange(for: Bool.self) { $0.size.width < $0.size.height } action: { upright in
+            sidebarFloats = upright
+            if !upright { floatingSidebarClosed = false }
+        }
     }
 
     /// The person's picture and a greeting, top left on Home in every
@@ -184,12 +204,27 @@ struct HomeView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// Kept per window, so a hidden sidebar stays hidden.
+    /// Kept per window, so a hidden sidebar stays hidden. A floating
+    /// sidebar that was put away comes back only when asked for.
     private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
         Binding {
-            sidebarHidden ? .detailOnly : .all
-        } set: {
-            sidebarHidden = $0 == .detailOnly
+            sidebarHidden || (sidebarFloats && floatingSidebarClosed) ? .detailOnly : .all
+        } set: { visibility in
+            let hidden = visibility == .detailOnly
+            if sidebarFloats {
+                floatingSidebarClosed = hidden
+                if !hidden { sidebarHidden = false }
+            } else {
+                sidebarHidden = hidden
+            }
+        }
+    }
+
+    /// Puts a floating sidebar away once something in it is chosen, so what
+    /// was chosen is in view. A sidebar beside the saves stays.
+    private func closeFloatingSidebar() {
+        if sidebarFloats {
+            withAnimation { floatingSidebarClosed = true }
         }
     }
 
@@ -213,14 +248,18 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .background(Palette.ground)
-            .navigationTitle("")
+            .navigationTitle(selecting ? selectionTitle(selected) : "")
             .navigationBarTitleDisplayMode(.inline)
+            .selectAndShare(recent(18), selecting: $selecting, selected: $selected)
         }
     }
 
     private func show(_ collection: VaultCollection?) {
         openCollection = collection
         detailPath = NavigationPath()
+        selecting = false
+        selected = []
+        closeFloatingSidebar()
     }
 
     private var askField: some View { askField(suggestions: true) }
@@ -278,7 +317,10 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 ForEach(upcoming.prefix(3)) { reminder in
                     if let item = reminder.item, isSplit {
-                        Button { detailPath.append(item) } label: { ReminderLine(reminder: reminder) }
+                        Button {
+                            detailPath.append(item)
+                            closeFloatingSidebar()
+                        } label: { ReminderLine(reminder: reminder) }
                             .buttonStyle(.plain)
                     } else if let item = reminder.item {
                         NavigationLink(value: item) { ReminderLine(reminder: reminder) }
@@ -392,12 +434,17 @@ struct HomeView: View {
     /// The latest saves, shown with the view, sort and groups chosen in
     /// the toolbar menu (by day unless changed).
     private func recentlySaved(limit: Int) -> some View {
-        let recent = Array(kept.prefix(limit))
+        let recent = recent(limit)
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Recently saved").font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
                 Spacer()
-                if kept.count > recent.count {
+                if selecting {
+                    // How many are chosen, next to what they're chosen from.
+                    Text(selectionTitle(selected))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.secondary)
+                } else if kept.count > recent.count {
                     Button("See all") { router.tab = .library }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.tint)
@@ -435,6 +482,8 @@ struct HomeView: View {
 private struct CollectionBoard: View {
     @Bindable var collection: VaultCollection
     @State private var editing = false
+    @State private var selecting = false
+    @State private var selected = Set<PersistentIdentifier>()
 
     private var items: [Item] { collection.items ?? [] }
 
@@ -445,7 +494,7 @@ private struct CollectionBoard: View {
                     CollectionBadge(hue: collection.hue, glyph: collection.glyph)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(collection.name).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
-                        Text(items.count == 1 ? "1 item" : "\(items.count) items")
+                        Text(countLine)
                             .font(.subheadline).foregroundStyle(Palette.secondary)
                     }
                 }
@@ -464,12 +513,28 @@ private struct CollectionBoard: View {
         .navigationTitle(collection.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { Button("Edit") { editing = true } }
-            ToolbarItem(placement: .topBarTrailing) { BrowseMenu(context: .collection) }
+            if !selecting {
+                ToolbarItem(placement: .topBarLeading) { Button("Edit") { editing = true } }
+                ToolbarItem(placement: .topBarTrailing) {
+                    BrowseMenu(context: .collection, onSelect: items.isEmpty ? nil : { selecting = true })
+                }
+            }
             // The name is already the heading; keep it only for the back button.
             ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
         }
+        .selectAndShare(items, selecting: $selecting, selected: $selected)
         .sheet(isPresented: $editing) { CollectionEditor(collection: collection) }
+        .onChange(of: collection.id) { _, _ in
+            // Another collection was chosen in the sidebar.
+            selecting = false
+            selected = []
+        }
+    }
+
+    /// How many items, or while choosing, how many are chosen.
+    private var countLine: String {
+        if selecting { return selected.isEmpty ? "Select items to share" : "\(selected.count) selected" }
+        return items.count == 1 ? "1 item" : "\(items.count) items"
     }
 }
 

@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Ask in plain language. Shows the matching items with the text that
 /// matched, found on this device. Waits for a pause in typing before
-/// searching, so the field stays quick.
+/// searching, so the field stays quick. Results can be selected and shared
+/// together.
 struct AskView: View {
     @Environment(Router.self) private var router
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -17,13 +18,16 @@ struct AskView: View {
     @State private var searching = false
     /// The search field has the keyboard.
     @FocusState private var fieldFocused: Bool
+    /// Choosing results to share.
+    @State private var selecting = false
+    @State private var selected = Set<PersistentIdentifier>()
 
     /// Questions about things actually saved here.
     private var examples: [String] { AskSuggestions.questions(from: items) }
 
     var body: some View {
         NavigationStack {
-            List {
+            List(selection: $selected) {
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
                     Section("Try asking") {
                         ForEach(examples, id: \.self) { example in
@@ -57,7 +61,10 @@ struct AskView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
-            .navigationTitle("Ask")
+            .environment(\.editMode, .constant(selecting ? .active : .inactive))
+            .navigationTitle(selecting ? selectionTitle(selected) : "Ask")
+            .navigationBarTitleDisplayMode(selecting ? .inline : .automatic)
+            .selectAndShare(matches.map(\.item), selecting: $selecting, selected: $selected, selectButton: true)
             .safeAreaInset(edge: .top, spacing: 0) {
                 if sizeClass == .compact { questionField }
             }

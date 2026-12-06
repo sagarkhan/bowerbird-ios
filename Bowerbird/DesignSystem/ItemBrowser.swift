@@ -91,15 +91,22 @@ struct BrowseContext {
     }
 }
 
-/// The toolbar menu: view, sort and group in one place.
+/// The toolbar menu: select, view, sort and group in one place.
 struct BrowseMenu: View {
     var context: BrowseContext = .everything
+    /// Starts choosing items to share. Nil leaves Select out of the menu.
+    var onSelect: (() -> Void)? = nil
     @AppStorage("browse.view") private var layout: BrowseLayout = .list
     @AppStorage("browse.sort") private var sort: BrowseSort = .newest
     @AppStorage("browse.group") private var group: BrowseGroup = .day
 
     var body: some View {
         Menu {
+            if let onSelect {
+                Section {
+                    Button("Select", systemImage: "checkmark.circle", action: onSelect)
+                }
+            }
             Picker("View", selection: $layout) {
                 ForEach(BrowseLayout.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
             }
@@ -119,7 +126,7 @@ struct BrowseMenu: View {
         } label: {
             Label("View options", systemImage: "line.3.horizontal.decrease")
         }
-        .accessibilityLabel("View, sort and group")
+        .accessibilityLabel(onSelect == nil ? "View, sort and group" : "Select, view, sort and group")
     }
 }
 
@@ -132,6 +139,8 @@ struct ItemBrowser: View {
     @AppStorage("browse.sort") private var sort: BrowseSort = .newest
     @AppStorage("browse.group") private var group: BrowseGroup = .day
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// Set while choosing items to share: taps choose instead of open.
+    @Environment(\.itemSelection) private var selection
     @State private var width: CGFloat = 360
 
     private var columns: Int {
@@ -158,19 +167,32 @@ struct ItemBrowser: View {
                     if layout == .grid {
                         MasonryLayout(columns: columns, spacing: 10) {
                             ForEach(section.items) { item in
-                                NavigationLink(value: item) { SaveCard(item: item) }
-                                    .buttonStyle(.plain)
+                                open(item) { isSelected in
+                                    SaveCard(item: item)
+                                        .overlay(alignment: .topTrailing) {
+                                            if selection != nil {
+                                                SelectionMark(isSelected: isSelected)
+                                                    .background(Circle().fill(.white).padding(2))
+                                                    .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+                                                    .padding(8)
+                                            }
+                                        }
+                                        .opacity(selection != nil && !isSelected ? 0.85 : 1)
+                                }
                             }
                         }
                     } else {
                         VStack(spacing: 0) {
                             ForEach(section.items) { item in
-                                NavigationLink(value: item) {
-                                    ItemRow(item: item, showsCollection: context.showsCollection && activeGroup != .collection)
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 6)
+                                open(item) { isSelected in
+                                    HStack(spacing: 12) {
+                                        if selection != nil { SelectionMark(isSelected: isSelected) }
+                                        ItemRow(item: item, showsCollection: context.showsCollection && activeGroup != .collection)
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 6)
+                                    .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
                                 if item.id != section.items.last?.id {
                                     Divider().padding(.leading, 78)
                                 }
@@ -182,6 +204,26 @@ struct ItemBrowser: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+
+    /// Opens the item, or while choosing, adds it to or takes it from the
+    /// choice.
+    @ViewBuilder
+    private func open(_ item: Item, @ViewBuilder label: (Bool) -> some View) -> some View {
+        if let selection {
+            let id = item.persistentModelID
+            let isSelected = selection.wrappedValue.contains(id)
+            Button {
+                if isSelected { selection.wrappedValue.remove(id) } else { selection.wrappedValue.insert(id) }
+            } label: {
+                label(isSelected)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        } else {
+            NavigationLink(value: item) { label(false) }
+                .buttonStyle(.plain)
+        }
     }
 
     /// The group in effect here: one this list can't use counts as none.
