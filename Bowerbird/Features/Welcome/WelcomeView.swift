@@ -47,7 +47,7 @@ struct WelcomeView: View {
 
     private var buttonTitle: String {
         if page < lastPage { return "Next" }
-        if asksProfile { return "Start using Bowerbird" }
+        if asksProfile { return "Let's go" }
         return settings.hasSeenWelcome ? "Done" : "Start saving"
     }
 
@@ -70,25 +70,26 @@ struct WelcomeView: View {
     private var introPage: some View {
         pageView(symbol: nil,
                  title: "Bowerbird",
-                 lead: "Keep anything. Find it by asking.",
-                 body: "A private vault for the things you want to keep: photos, documents, links and notes. No folders to set up; just save, and ask when you need it.")
+                 lead: "Everything worth keeping, one question away.",
+                 body: "Receipts, passports, warranties, the Wi-Fi password, that link you meant to read later. Save it in a tap, then just ask when you need it. No folders, no filing, no digging.")
     }
 
     private var featuresPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text("What you can do")
+                Text("Save it once.\nFind it in seconds.")
+                    .multilineTextAlignment(.center)
                     .font(.largeTitle.weight(.bold))
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.bottom, 4)
-                feature("square.and.arrow.up", "Save from any app",
-                        "Share photos, links, PDFs and notes from any app, or add them here.")
-                feature("text.magnifyingglass", "Ask in plain words",
-                        "\u{201C}Where's my passport?\u{201D} Answers show the items they came from.")
-                feature("bell.badge", "Never miss a date",
-                        "Return-by, warranty and renewal dates become reminders you confirm.")
-                feature("square.grid.2x2", "Sorted for you",
-                        "Titles and collections are suggested, so there's nothing to file.")
+                feature("square.and.arrow.up", "Save from anywhere",
+                        "Tap Share in any app, and it lands safely here.")
+                feature("text.magnifyingglass", "Just ask",
+                        "\u{201C}Where's my passport?\u{201D} Get the answer, and the item it came from.")
+                feature("bell.badge", "Never miss a deadline",
+                        "Return windows, warranties and renewals turn into timely nudges.")
+                feature("square.grid.2x2", "Tidy without trying",
+                        "Titles and collections are suggested. Nothing to file.")
             }
             .padding(.horizontal, 32)
             .padding(.vertical, 40)
@@ -100,26 +101,26 @@ struct WelcomeView: View {
 
     private var birdPage: some View {
         pageView(symbol: "sparkle",
-                 title: "Why Bowerbird?",
-                 lead: "A bird that collects treasures.",
-                 body: "The bowerbird gathers small things it values, a blue feather, a shell, a bottle cap, and keeps them in its bower, where it can always find them. This app is your bower: everything you want to keep, in one place, ready when you ask.")
+                 title: "Why a bowerbird?",
+                 lead: "Nature's most devoted collector.",
+                 body: "The bowerbird gathers little treasures, a blue feather, a shell, a bright bottle cap, and arranges them with care in its bower. This is your bower: everything that matters to you, kept in one place and ready the moment you ask.")
     }
 
     private var privacyPage: some View {
         pageView(symbol: "lock.shield",
-                 title: "Private by design",
-                 lead: "And free.",
-                 body: "Text is read on this device. Your vault syncs only through your own iCloud. There are no servers of ours, no tracking, no ads and no subscriptions.")
+                 title: "Yours, and only yours",
+                 lead: "Private by design. And free.",
+                 body: "Everything is read right here on your device by Apple Intelligence. No account to create, no servers of ours, no tracking, no ads and no subscriptions. If you turn on sync, it travels only through your own iCloud.")
     }
 
     private var profilePage: some View {
         ScrollView {
             VStack(spacing: 22) {
                 VStack(spacing: 8) {
-                    Text("What should we call you?")
+                    Text("First, what should we call you?")
                         .font(.title.weight(.bold))
                         .multilineTextAlignment(.center)
-                    Text("Your name is needed; a photo is up to you. Both stay on this device.")
+                    Text("Your name makes Bowerbird feel like yours. Add a photo too, if you like. Both stay on this device.")
                         .font(.body)
                         .foregroundStyle(Palette.secondary)
                         .multilineTextAlignment(.center)
@@ -168,7 +169,9 @@ struct WelcomeView: View {
                     .shadow(color: .black.opacity(0.15), radius: 12, y: 8)
             }
             Text(title).font(.largeTitle.weight(.bold))
+                .multilineTextAlignment(.center)
             Text(lead).font(.title3.weight(.semibold)).foregroundStyle(Palette.tint)
+                .multilineTextAlignment(.center)
             Text(body)
                 .font(.body)
                 .foregroundStyle(Palette.secondary)
