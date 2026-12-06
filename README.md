@@ -8,9 +8,16 @@ there is no Bowerbird server. Free, with no ads, purchases or subscriptions.
 ## Requirements
 
 - Xcode 26 or later (the project uses Xcode 16+ synchronized folders)
-- iOS 18.0 or later to run
-- iOS 26 with Apple Intelligence for written answers and smart titles
-  (everything else works without it)
+- iOS 18.0 or later to build and launch
+- **A device that supports Apple Intelligence, with it turned on.** Bowerbird
+  is only supported on these devices. Titles, summaries, share descriptions,
+  answers in Ask and emoji avatars all come from the on-device model.
+
+> **Apple Intelligence only, no cloud AI.** All AI runs on the device through
+> Apple Intelligence. There is no cloud AI fallback yet (no Private Cloud
+> Compute, no third-party model API), so devices without Apple Intelligence
+> are not supported. Adding a cloud option later would also mean revisiting
+> the privacy promise that nothing leaves the device.
 
 ## Setup
 
@@ -71,7 +78,6 @@ Or from the command line:
 xcrun simctl launch booted com.cytrix.bowerbird -sampleVault
 ```
 
-Settings also has an "Add sample items" button in Debug builds.
 
 ## App icons
 
@@ -91,8 +97,10 @@ swift Tools/make-icon.swift
 
 ## Known gaps
 
-- Apple Intelligence features only run on iOS 26 devices that support it; the
-  iOS 18 simulator shows the fallback answers.
+- Only devices with Apple Intelligence are supported, and cloud AI is not
+  supported yet. On other devices, and in simulators without Apple
+  Intelligence, AI features fall back to simpler behaviour or don't appear.
+  Treat that fallback as a development aid, not a supported mode.
 - Tested in the simulator: sharing a link from Safari, several photos from
   Photos, and a PDF plus a text file from Files; OCR and link previews.
   Not yet tested: real camera receipts, sharing from YouTube or Instagram,
