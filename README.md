@@ -36,6 +36,20 @@ For the share sheet to hand items to the app, both targets need the same app
 group (`group.<prefix>`). Xcode creates it the first time you build with
 automatic signing.
 
+## Versioning
+
+Bowerbird follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`,
+starting at **1.0.0**. The version lives in one place, `Config/Version.xcconfig`,
+and the app and its extensions all use it.
+
+- **MAJOR:** changes that break saved data or remove features
+- **MINOR:** new features that keep existing vaults working
+- **PATCH:** bug fixes only
+
+For each release, raise `MARKETING_VERSION` as above and tag the commit
+(`git tag v1.0.0`). Raise `CURRENT_PROJECT_VERSION` (the build number) by one
+for every build uploaded to TestFlight or the App Store.
+
 ## Layout
 
 ```

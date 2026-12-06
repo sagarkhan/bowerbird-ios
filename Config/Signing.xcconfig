@@ -1,3 +1,5 @@
+#include "Version.xcconfig"
+
 // Bowerbird signing settings. Change these, then pick your team in Xcode
 // (each target > Signing & Capabilities > Team).
 

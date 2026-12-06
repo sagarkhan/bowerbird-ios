@@ -1,0 +1,14 @@
+// Bowerbird version. One place for the app and its extensions, which must
+// always share the same version.
+//
+// MARKETING_VERSION follows Semantic Versioning (https://semver.org):
+//   MAJOR.MINOR.PATCH
+//   - MAJOR: changes that break saved data or remove features
+//   - MINOR: new features that keep existing vaults working
+//   - PATCH: bug fixes only
+// Shown to people in Settings and on the App Store.
+MARKETING_VERSION = 1.0.0
+
+// Build number. Raise it by one for every build uploaded to App Store
+// Connect or TestFlight, even when MARKETING_VERSION stays the same.
+CURRENT_PROJECT_VERSION = 1
