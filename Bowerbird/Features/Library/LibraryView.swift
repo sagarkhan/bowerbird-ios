@@ -49,12 +49,10 @@ struct LibraryView: View {
                     }
                 }
                 .padding(16)
-                .frame(maxWidth: 1100)
-                .frame(maxWidth: .infinity)
             }
+            .readableWidth(ColumnWidth.wide, titleScreen: true, forceInline: selecting)
             .background(Palette.ground)
             .navigationTitle(selecting ? selectionTitle(selected) : "Library")
-            .navigationBarTitleDisplayMode(selecting ? .inline : .automatic)
             .toolbar {
                 if !selecting {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -86,6 +84,7 @@ struct LibraryView: View {
                 }
             }
         }
+        .edgeToEdge()
     }
 }
 
@@ -96,7 +95,7 @@ struct CollectionCard: View {
         VStack(alignment: .leading, spacing: 10) {
             CollectionBadge(hue: collection.hue, glyph: collection.glyph)
             VStack(alignment: .leading, spacing: 2) {
-                Text(collection.name).font(.headline).foregroundStyle(Palette.text).lineLimit(1)
+                Text(collection.name).font(.headline).foregroundStyle(Palette.text).lineLimit(1, accessibility: nil)
                 Text(collection.count == 1 ? "1 item" : "\(collection.count) items")
                     .font(.subheadline).foregroundStyle(Palette.secondary)
             }
@@ -119,6 +118,7 @@ struct CollectionDetailView: View {
             ItemBrowser(items: items, context: .collection)
                 .padding(16)
         }
+        .readableWidth(ColumnWidth.wide, titleScreen: true, forceInline: selecting)
         .background(Palette.ground)
         .overlay {
             if items.isEmpty {
@@ -154,6 +154,7 @@ struct KindListView: View {
             ItemBrowser(items: items, context: .kind)
                 .padding(16)
         }
+        .readableWidth(ColumnWidth.wide, titleScreen: true, forceInline: selecting)
         .background(Palette.ground)
         .navigationTitle(selecting ? selectionTitle(selected) : kind.pluralLabel)
         .navigationBarBackButtonHidden(selecting)
@@ -195,13 +196,16 @@ struct CollectionEditor: View {
                     }
                 }
                 Section("Color") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8)) {
+                    // Two even rows of four, each swatch a 44pt target.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
                         ForEach(CollectionHue.allCases) { option in
                             Button { hue = option } label: {
                                 Circle()
                                     .fill(option.strong)
                                     .frame(width: 30, height: 30)
                                     .overlay(Circle().strokeBorder(Palette.text, lineWidth: hue == option ? 2.5 : 0).padding(-4))
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(option.rawValue.capitalized)
@@ -215,12 +219,14 @@ struct CollectionEditor: View {
                         ForEach(CollectionGlyph.all, id: \.self) { option in
                             Button { glyph = option } label: {
                                 Image(systemName: option)
-                                    .frame(width: 40, height: 40)
+                                    .frame(width: 44, height: 44)
                                     .foregroundStyle(glyph == option ? hue.strong : Palette.secondary)
-                                    .background(glyph == option ? hue.soft : .clear, in: RoundedRectangle(cornerRadius: 10))
+                                    .background(glyph == option ? hue.soft : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(option)
+                            .accessibilityLabel(CollectionGlyph.name(option))
+                            .accessibilityAddTraits(glyph == option ? .isSelected : [])
                         }
                     }
                 }

@@ -32,6 +32,97 @@ extension View {
     }
 }
 
+// MARK: - Large text
+
+/// A line limit that opens up at accessibility text sizes, so names wrap in
+/// full instead of shrinking to "Wirel…". `nil` means no limit.
+private struct AccessibleLineLimit: ViewModifier {
+    let normal: Int
+    let large: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.lineLimit(typeSize.isAccessibilitySize ? large : normal)
+    }
+}
+
+extension View {
+    func lineLimit(_ normal: Int, accessibility large: Int?) -> some View {
+        modifier(AccessibleLineLimit(normal: normal, large: large))
+    }
+}
+
+// MARK: - Readable width
+
+/// Keeps a list, form or scroll view to a comfortable column on wide screens
+/// (iPad, unfolded Duo, phone landscape) and centres it. Narrow screens keep
+/// their usual margins. When the column is centred, a screen's own title can
+/// go inline so it is centred too, instead of sitting at the far left edge.
+///
+/// Caps the frame rather than using content margins: inside a split view's
+/// detail column, forms and lists report a safe-area inset for the sidebar
+/// and treat margins differently from scroll views, so margins can't centre
+/// both reliably.
+private struct ReadableWidth: ViewModifier {
+    let maxWidth: CGFloat
+    let titleScreen: Bool
+    let forceInline: Bool
+    @State private var centred = false
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: Bool.self) { proxy in
+                // A list keeps about 20pt of its own margin either side.
+                proxy.size.width > maxWidth + 40
+            } action: { centred = $0 }
+            .modifier(TitleMode(apply: titleScreen, inline: forceInline || centred))
+    }
+}
+
+private struct TitleMode: ViewModifier {
+    let apply: Bool
+    let inline: Bool
+
+    func body(content: Content) -> some View {
+        if apply {
+            content.navigationBarTitleDisplayMode(inline ? .inline : .automatic)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Caps the scrolling content at `maxWidth`, centred. Pass
+    /// `titleScreen: true` on a tab's root screen so its large title goes
+    /// inline while centred; `forceInline` keeps it inline regardless (for
+    /// example while selecting).
+    func readableWidth(_ maxWidth: CGFloat = ColumnWidth.readable, titleScreen: Bool = false,
+                       forceInline: Bool = false) -> some View {
+        modifier(ReadableWidth(maxWidth: maxWidth, titleScreen: titleScreen, forceInline: forceInline))
+    }
+}
+
+extension View {
+    /// Lets a horizontal scroll row run to the edges of its column, past the
+    /// parent's `margin` padding, while its first and last items still line
+    /// up with the content around it. Cards slide under the screen edge
+    /// instead of being cut off by an invisible line inside it.
+    func edgeToEdge(_ margin: CGFloat = 16) -> some View {
+        contentMargins(.horizontal, margin, for: .scrollContent)
+            .padding(.horizontal, -margin)
+    }
+}
+
+enum ColumnWidth {
+    /// Lists, forms and reading screens.
+    static let readable: CGFloat = 760
+    /// Grids that earn more columns (Library).
+    static let wide: CGFloat = 1100
+}
+
 // MARK: - Buttons
 
 /// The one tinted action on a screen.

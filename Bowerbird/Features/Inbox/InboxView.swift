@@ -39,6 +39,7 @@ struct InboxView: View {
                     .scrollContentBackground(.hidden)
                 }
             }
+            .readableWidth(titleScreen: true)
             .background(Palette.ground)
             .navigationTitle("Inbox")
             .toolbar {

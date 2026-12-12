@@ -5,20 +5,22 @@ struct ItemThumbnail: View {
     let item: Item
     var size: CGFloat = 48
     var radius: CGFloat = 12
+    @Environment(AppSettings.self) private var settings
 
     var body: some View {
+        let masked = item.isMasked(in: settings)
         ZStack {
-            if let data = item.thumbnailData, let image = UIImage(data: data) {
+            if !masked, let image = ThumbnailCache.image(for: item) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
             } else {
                 Palette.card2
-                Image(systemName: item.kind.symbol)
+                Image(systemName: masked ? "lock.fill" : item.kind.symbol)
                     .font(.system(size: size * 0.38, weight: .semibold))
                     .foregroundStyle(Palette.secondary)
             }
-            if item.kind == .video {
+            if item.kind == .video, !masked {
                 Image(systemName: "play.fill")
                     .font(.system(size: size * 0.22))
                     .foregroundStyle(.white)
@@ -46,7 +48,7 @@ struct ItemRow: View {
                 Text(item.displayTitle)
                     .font(.headline)
                     .foregroundStyle(Palette.text)
-                    .lineLimit(2)
+                    .lineLimit(2, accessibility: nil)
                 Text(item.subtitle)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondary)
@@ -62,7 +64,7 @@ struct ItemRow: View {
                     // HStack, not Label: List rows give a Label's icon a wide column.
                     HStack(spacing: 4) {
                         Image(systemName: "bell.fill").imageScale(.small)
-                        Text("\(reminder.eventLabel) \((reminder.eventDate ?? reminder.dueDate).formatted(.dateTime.day().month(.abbreviated)))")
+                        Text(reminder.shortLine)
                     }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Palette.time)
@@ -129,7 +131,7 @@ struct ItemTile: View {
             Text(item.displayTitle)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Palette.text)
-                .lineLimit(1)
+                .lineLimit(1, accessibility: 3)
             Text(item.kind.label)
                 .font(.caption)
                 .foregroundStyle(Palette.secondary)

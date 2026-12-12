@@ -36,6 +36,13 @@ extension Item {
         }
     }
 
+    /// Hidden behind Face ID or Touch ID and the person wants hidden items
+    /// kept out of sight: show its kind, never its picture or words. Every
+    /// surface that previews an item goes through this one check.
+    @MainActor func isMasked(in settings: AppSettings) -> Bool {
+        isSensitive && settings.hideSensitive
+    }
+
     var isVideoLike: Bool {
         kind == .video || ["YouTube", "TikTok", "Vimeo", "Instagram"].contains(siteName)
     }
@@ -55,7 +62,7 @@ struct SaveCard: View {
     let item: Item
     @Environment(AppSettings.self) private var settings
 
-    private var hidden: Bool { item.isSensitive && settings.hideSensitive }
+    private var hidden: Bool { item.isMasked(in: settings) }
 
     var body: some View {
         let image = hidden ? nil : ThumbnailCache.image(for: item)
@@ -128,7 +135,7 @@ struct SaveCard: View {
             Text(item.displayTitle)
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(Palette.text)
-                .lineLimit(2)
+                .lineLimit(2, accessibility: nil)
             if !body.isEmpty, body != item.displayTitle {
                 Text(body)
                     .font(.footnote)
@@ -148,7 +155,7 @@ struct SaveCard: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Palette.text)
-                .lineLimit(2)
+                .lineLimit(2, accessibility: nil)
             Text(detail)
                 .font(.caption)
                 .foregroundStyle(Palette.secondary)
@@ -168,7 +175,7 @@ struct SaveCard: View {
     private func pill(for reminder: Reminder) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "bell.fill").imageScale(.small)
-            Text("\(reminder.eventLabel) \((reminder.eventDate ?? reminder.dueDate).formatted(.dateTime.day().month(.abbreviated)))")
+            Text(reminder.shortLine)
         }
         .font(.caption2.weight(.semibold))
         .foregroundStyle(Palette.time)
@@ -184,7 +191,7 @@ struct PinnedTile: View {
     @Environment(AppSettings.self) private var settings
 
     var body: some View {
-        let hidden = item.isSensitive && settings.hideSensitive
+        let hidden = item.isMasked(in: settings)
         VStack(alignment: .leading, spacing: 6) {
             ZStack {
                 if !hidden, let image = ThumbnailCache.image(for: item) {

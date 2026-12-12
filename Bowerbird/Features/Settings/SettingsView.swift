@@ -139,6 +139,7 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableWidth()
         .background(Palette.ground)
         .navigationTitle("Settings")
         .sheet(item: $exportURL) { url in

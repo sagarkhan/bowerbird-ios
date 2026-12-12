@@ -11,6 +11,7 @@ struct WelcomeView: View {
     @State private var photo: Data?
     /// Decided once, so typing a name doesn't remove the page being typed on.
     @State private var asksProfile = false
+    @State private var keyboardUp = false
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var lastPage: Int { asksProfile ? 4 : 3 }
@@ -25,8 +26,15 @@ struct WelcomeView: View {
                 privacyPage.tag(3)
                 if asksProfile { profilePage.tag(4) }
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            // Own dots in the bottom bar: the system ones float over the
+            // page and land on the name field once the keyboard is up.
+            .tabViewStyle(.page(indexDisplayMode: .never))
+
+            // Hidden while typing so the name field keeps the room.
+            if !keyboardUp {
+                PageDots(count: lastPage + 1, current: page)
+                    .padding(.bottom, 14)
+            }
 
             Button(buttonTitle, action: next)
                 .buttonStyle(.primary)
@@ -36,6 +44,12 @@ struct WelcomeView: View {
                 .frame(maxWidth: 480)
         }
         .background(Palette.ground)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardUp = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardUp = false
+        }
         .onAppear {
             asksProfile = settings.needsProfile
             name = settings.profileName
@@ -113,16 +127,18 @@ struct WelcomeView: View {
     }
 
     private var profilePage: some View {
-        CenteredPage {
+        CenteredPage(keepsBottom: true) {
             VStack(spacing: 22) {
                 VStack(spacing: 8) {
                     Text("First, what should we call you?")
                         .font(.title.weight(.bold))
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("Your name makes Bowerbird feel like yours. Add a photo too, if you like. Both stay on this device.")
                         .font(.body)
                         .foregroundStyle(Palette.secondary)
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 ProfileFields(name: $name, photo: $photo) { next() }
             }
@@ -151,8 +167,14 @@ struct WelcomeView: View {
     }
 
     private func pageView(symbol: String?, title: String, lead: String, body: String) -> some View {
+        // Scrolls at large text sizes instead of clipping.
+        CenteredPage {
+            pageContent(symbol: symbol, title: title, lead: lead, body: body)
+        }
+    }
+
+    private func pageContent(symbol: String?, title: String, lead: String, body: String) -> some View {
         VStack(spacing: 18) {
-            Spacer()
             if let symbol {
                 Image(systemName: symbol)
                     .font(.system(size: 46, weight: .semibold))
@@ -168,18 +190,43 @@ struct WelcomeView: View {
             }
             Text(title).font(.largeTitle.weight(.bold))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(lead).font(.title3.weight(.semibold)).foregroundStyle(Palette.tint)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(body)
                 .font(.body)
                 .foregroundStyle(Palette.secondary)
                 .multilineTextAlignment(.center)
-            Spacer()
-            Spacer()
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 32)
+        .padding(.vertical, 40)
         .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Which welcome page this is, as dots. Read out as "Page 2 of 5".
+private struct PageDots: View {
+    let count: Int
+    let current: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(0..<count, id: \.self) { index in
+                Circle()
+                    .fill(index == current ? Palette.text : Palette.secondary.opacity(0.35))
+                    .frame(width: 7, height: 7)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Palette.card2, in: Capsule())
+        .animation(.default, value: current)
+        .accessibilityElement()
+        .accessibilityLabel("Page \(current + 1) of \(count)")
     }
 }
 
@@ -187,6 +234,9 @@ struct WelcomeView: View {
 /// otherwise sits a little above the middle like the other pages, instead of
 /// at the top of a tall screen such as an iPad's.
 private struct CenteredPage<Content: View>: View {
+    /// Keeps the bottom in view when the page shrinks (the keyboard coming
+    /// up), so a text field at the bottom stays visible while typing.
+    var keepsBottom = false
     @ViewBuilder var content: Content
     @State private var height: CGFloat = 0
 
@@ -201,6 +251,7 @@ private struct CenteredPage<Content: View>: View {
             .frame(minHeight: height)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .defaultScrollAnchor(keepsBottom ? .bottom : nil, for: .sizeChanges)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
     }
 }

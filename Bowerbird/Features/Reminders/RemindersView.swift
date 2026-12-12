@@ -59,6 +59,7 @@ struct RemindersView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .readableWidth(titleScreen: true)
             .background(Palette.ground)
             .navigationTitle("Reminders")
             .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }

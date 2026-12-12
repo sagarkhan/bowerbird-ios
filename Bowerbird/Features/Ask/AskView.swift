@@ -63,7 +63,7 @@ struct AskView: View {
             .background(Palette.ground)
             .environment(\.editMode, .constant(selecting ? .active : .inactive))
             .navigationTitle(selecting ? selectionTitle(selected) : "Ask")
-            .navigationBarTitleDisplayMode(selecting ? .inline : .automatic)
+            .readableWidth(titleScreen: true, forceInline: selecting)
             .selectAndShare(matches.map(\.item), selecting: $selecting, selected: $selected, selectButton: true)
             .safeAreaInset(edge: .top, spacing: 0) {
                 if sizeClass == .compact { questionField }

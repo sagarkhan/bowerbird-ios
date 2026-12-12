@@ -32,6 +32,9 @@ struct HomeView: View {
     /// The floating sidebar was put away. Kept apart from `sidebarHidden` so
     /// turning the device back to landscape brings the sidebar back.
     @State private var floatingSidebarClosed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Collection badge size, growing with text.
+    @ScaledMetric(relativeTo: .subheadline) private var badge: CGFloat = 34
     @Query(sort: \Item.createdAt, order: .reverse) private var items: [Item]
     @Query(filter: #Predicate<Reminder> { $0.isConfirmed && !$0.isDone }, sort: \Reminder.dueDate)
     private var upcoming: [Reminder]
@@ -55,6 +58,8 @@ struct HomeView: View {
                             }
                             .padding(.horizontal, 16)
                             .padding(.bottom, 24)
+                            // Room between the greeting bar and the Ask field.
+                            .padding(.top, 12)
                             .frame(maxWidth: 720)
                             .frame(maxWidth: .infinity)
                         }
@@ -111,6 +116,8 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
+            // Room between the greeting bar and the Ask field.
+            .padding(.top, 12)
         }
     }
 
@@ -148,6 +155,8 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                // Room between the greeting bar and the Ask field.
+                .padding(.top, 12)
             }
             .scrollIndicators(.hidden)
             .background(Palette.ground)
@@ -156,6 +165,9 @@ struct HomeView: View {
             }
             .navigationTitle("Bowerbird")
             .navigationBarTitleDisplayMode(.inline)
+            // Let the linen and the pane rule show behind the greeting; some
+            // wide layouts (the unfolded Duo) otherwise draw a white bar.
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar(removing: .title)
             .toolbar { sidebarHeader }
             .sheet(isPresented: $editingProfile) { ProfileEditor() }
@@ -255,7 +267,10 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                // Room below the toolbar, level with the sidebar.
+                .padding(.top, 12)
             }
+            .readableWidth()
             .background(Palette.ground)
             .navigationTitle(selecting ? selectionTitle(selected) : "")
             .navigationBarTitleDisplayMode(.inline)
@@ -300,6 +315,7 @@ struct HomeView: View {
                         }
                     }
                 }
+                .edgeToEdge()
             }
         }
     }
@@ -307,7 +323,11 @@ struct HomeView: View {
     private var inboxBanner: some View {
         Button { router.tab = .inbox } label: {
             HStack(spacing: 12) {
-                Image(systemName: "tray.full").font(.title3).foregroundStyle(Palette.tintSoftText)
+                // Decorative; dropped at accessibility sizes to give the words room.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: "tray.full").font(.title3).foregroundStyle(Palette.tintSoftText)
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(inboxCount == 1 ? "1 new save to check" : "\(inboxCount) new saves to check").font(.headline)
                     Text("Confirm titles, dates and collections").font(.subheadline).foregroundStyle(Palette.secondary)
@@ -360,18 +380,25 @@ struct HomeView: View {
                     }
                 }
             }
+            .edgeToEdge()
         }
     }
 
     private func collectionTile(_ collection: VaultCollection) -> some View {
-        HStack(spacing: 10) {
+        // Badge beside the name normally; above it at accessibility sizes so
+        // the name keeps the full width.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             Image(systemName: collection.glyph)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: badge * 0.44, weight: .semibold))
                 .foregroundStyle(collection.hue.strong)
-                .frame(width: 34, height: 34)
-                .background(collection.hue.soft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .frame(width: badge, height: badge)
+                .background(collection.hue.soft, in: RoundedRectangle(cornerRadius: badge * 0.29, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(collection.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.text).lineLimit(1)
+                Text(collection.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.text).lineLimit(1, accessibility: nil)
                 Text("\(collection.count)").font(.caption).foregroundStyle(Palette.secondary)
             }
         }
@@ -395,6 +422,7 @@ struct HomeView: View {
                     }
                 }
             }
+            .edgeToEdge()
         }
     }
 
@@ -407,10 +435,11 @@ struct HomeView: View {
                 sidebarRow(selected: shownCollection == nil) { show(nil) } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "clock")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: badge * 0.44, weight: .semibold))
                             .foregroundStyle(Palette.tint)
-                            .frame(width: 34, height: 34)
-                            .background(Palette.tintSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .frame(width: badge, height: badge)
+                            .background(Palette.tintSoft, in: RoundedRectangle(cornerRadius: badge * 0.29, style: .continuous))
+                            .accessibilityHidden(true)
                         Text("Recent saves").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.text)
                     }
                 }
@@ -511,7 +540,10 @@ private struct CollectionBoard: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
+            // Room below the toolbar, level with the sidebar.
+            .padding(.top, 12)
         }
+        .readableWidth()
         .background(Palette.ground)
         .overlay {
             if items.isEmpty {
@@ -549,27 +581,77 @@ private struct CollectionBoard: View {
 
 struct ReminderLine: View {
     let reminder: Reminder
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .headline) private var badge: CGFloat = 32
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "bell.fill")
-                .foregroundStyle(Palette.time)
-                .frame(width: 32, height: 32)
-                .background(Palette.timeSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(reminder.item?.displayTitle ?? reminder.title).font(.headline).lineLimit(1)
-                if let event = reminder.eventDate {
-                    Text("\(reminder.eventLabel) \(event.formatted(.dateTime.day().month(.abbreviated)))")
-                        .font(.subheadline).foregroundStyle(Palette.secondary)
+        // The relative date sits beside the title when the whole title fits
+        // there. In a narrow column (sidebar, Duo cover screen) or at
+        // accessibility sizes it moves under the title, so the name is never
+        // cut short to make room for it.
+        Group {
+            if typeSize.isAccessibilitySize {
+                stacked
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    beside
+                    stacked
                 }
             }
-            Spacer()
-            Text(reminder.dueDate.formatted(.relative(presentation: .named)))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Palette.time)
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var beside: some View {
+        HStack(alignment: .center, spacing: 12) {
+            bell
+            VStack(alignment: .leading, spacing: 2) {
+                title.fixedSize()
+                detail
+            }
+            Spacer(minLength: 0)
+            when.fixedSize()
+        }
+    }
+
+    private var stacked: some View {
+        HStack(alignment: .top, spacing: 12) {
+            bell
+            VStack(alignment: .leading, spacing: 2) {
+                title.lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                detail
+                when
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var bell: some View {
+        Image(systemName: "bell.fill")
+            .font(.system(size: badge * 0.5))
+            .foregroundStyle(Palette.time)
+            .frame(width: badge, height: badge)
+            .background(Palette.timeSoft, in: RoundedRectangle(cornerRadius: badge * 0.28, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    private var title: some View {
+        Text(reminder.item?.displayTitle ?? reminder.title).font(.headline)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if let line = reminder.eventLine {
+            Text(line).font(.subheadline).foregroundStyle(Palette.secondary)
+        }
+    }
+
+    private var when: some View {
+        Text(reminder.relativeWhen)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.time)
     }
 }
 

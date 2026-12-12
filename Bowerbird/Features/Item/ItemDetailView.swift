@@ -303,32 +303,85 @@ struct ItemPreview: View {
         case .link:
             linkCard
         default:
+            if item.thumbnailData == nil && item.kind != .video && item.kind != .audio {
+                fileCard
+            } else {
+                mediaPreview
+            }
+        }
+    }
+
+    /// A file with nothing to show (a document not yet rendered, a PDF
+    /// without a page image, any other file): a compact row to open it,
+    /// instead of a tall empty panel that pushes the title down the screen.
+    @ViewBuilder
+    private var fileCard: some View {
+        let files = item.sortedAttachments
+        if let first = files.first {
             Button {
-                if let url = item.sortedAttachments.first?.temporaryFileURL() { open(url) }
+                if let url = first.temporaryFileURL() { open(url) }
             } label: {
-                ZStack {
-                    Palette.card2
-                    if let data = item.thumbnailData, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFit()
-                    } else {
-                        Image(systemName: item.kind.symbol).font(.system(size: 44)).foregroundStyle(Palette.secondary)
+                HStack(spacing: 14) {
+                    Image(systemName: item.kind.symbol)
+                        .font(.title2)
+                        .foregroundStyle(Palette.secondary)
+                        .frame(width: 56, height: 56)
+                        .background(Palette.card2, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(first.filename.isEmpty ? "Open \(item.kind.label.lowercased())" : first.filename)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.text)
+                            .lineLimit(2, accessibility: nil)
+                        Text(fileLine(files))
+                            .font(.footnote)
+                            .foregroundStyle(Palette.secondary)
                     }
-                    if item.kind == .video || item.kind == .audio {
-                        Image(systemName: "play.fill")
-                            .font(.title)
-                            .foregroundStyle(.white)
-                            .padding(18)
-                            .background(.black.opacity(0.45), in: Circle())
-                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "arrow.up.forward.square")
+                        .foregroundStyle(Palette.tint)
+                        .accessibilityHidden(true)
                 }
-                .frame(height: 280)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(12)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Open \(item.kind.label.lowercased())")
-            if item.sortedAttachments.count > 1 {
-                Text("\(item.sortedAttachments.count) files").font(.footnote).foregroundStyle(Palette.secondary)
+            .accessibilityHint("Opens the \(item.kind.label.lowercased())")
+        }
+    }
+
+    private func fileLine(_ files: [Attachment]) -> String {
+        let size = ByteCountFormatter.string(fromByteCount: Int64(files.reduce(0) { $0 + $1.byteCount }), countStyle: .file)
+        return files.count > 1 ? "\(files.count) files, \(size)" : size
+    }
+
+    @ViewBuilder
+    private var mediaPreview: some View {
+        Button {
+            if let url = item.sortedAttachments.first?.temporaryFileURL() { open(url) }
+        } label: {
+            ZStack {
+                Palette.card2
+                if let data = item.thumbnailData, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFit()
+                } else {
+                    Image(systemName: item.kind.symbol).font(.system(size: 44)).foregroundStyle(Palette.secondary)
+                }
+                if item.kind == .video || item.kind == .audio {
+                    Image(systemName: "play.fill")
+                        .font(.title)
+                        .foregroundStyle(.white)
+                        .padding(18)
+                        .background(.black.opacity(0.45), in: Circle())
+                }
             }
+            .frame(height: 280)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open \(item.kind.label.lowercased())")
+        if item.sortedAttachments.count > 1 {
+            Text("\(item.sortedAttachments.count) files").font(.footnote).foregroundStyle(Palette.secondary)
         }
     }
 

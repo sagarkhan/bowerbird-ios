@@ -148,7 +148,8 @@ struct ItemBrowser: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        // Lazy, so a big vault only builds the sections and rows on screen.
+        LazyVStack(alignment: .leading, spacing: 20) {
             ForEach(sections, id: \.title) { section in
                 VStack(alignment: .leading, spacing: 8) {
                     if !section.title.isEmpty {
@@ -182,7 +183,7 @@ struct ItemBrowser: View {
                             }
                         }
                     } else {
-                        VStack(spacing: 0) {
+                        LazyVStack(spacing: 0) {
                             ForEach(section.items) { item in
                                 open(item) { isSelected in
                                     HStack(spacing: 12) {

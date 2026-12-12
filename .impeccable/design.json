@@ -1,0 +1,754 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T08:13:49.191177+00:00",
+  "title": "Design System: Bowerbird",
+  "extensions": {
+    "colorMeta": {
+      "bower-teal": {
+        "role": "primary",
+        "displayName": "Bower Teal",
+        "canonical": "#0E6B5C",
+        "tonalRamp": [
+          "#123A34",
+          "#1B6C5F",
+          "#1EA38D",
+          "#1EDEBF",
+          "#55E0CA",
+          "#8CE4D6",
+          "#BFECE4",
+          "#ECF8F6"
+        ]
+      },
+      "bower-teal-dark": {
+        "role": "primary",
+        "displayName": "Bower Teal (dark)",
+        "canonical": "#45C2A8",
+        "tonalRamp": [
+          "#19342E",
+          "#295E53",
+          "#358C7A",
+          "#3EBDA3",
+          "#6DC9B6",
+          "#9BD5C9",
+          "#C6E4DE",
+          "#EEF6F4"
+        ]
+      },
+      "on-teal": {
+        "role": "primary",
+        "displayName": "On Teal",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7E7E7E",
+          "#9B9B9B",
+          "#B8B8B8",
+          "#D5D5D5",
+          "#F2F2F2"
+        ]
+      },
+      "on-teal-dark": {
+        "role": "primary",
+        "displayName": "On Teal (dark)",
+        "canonical": "#0B1F1B",
+        "tonalRamp": [
+          "#1A332E",
+          "#2A5D53",
+          "#388979",
+          "#42B9A1",
+          "#70C6B5",
+          "#9DD3C8",
+          "#C7E3DD",
+          "#EFF6F4"
+        ]
+      },
+      "teal-wash": {
+        "role": "primary",
+        "displayName": "Teal Wash",
+        "canonical": "#E2EFEC",
+        "tonalRamp": [
+          "#1F2E2A",
+          "#34534C",
+          "#48796E",
+          "#5AA291",
+          "#81B5A9",
+          "#A8C8C1",
+          "#CDDEDA",
+          "#F0F4F3"
+        ]
+      },
+      "teal-wash-dark": {
+        "role": "primary",
+        "displayName": "Teal Wash (dark)",
+        "canonical": "#163029",
+        "tonalRamp": [
+          "#1D302B",
+          "#30574C",
+          "#41806F",
+          "#4FAC93",
+          "#79BCAA",
+          "#A3CDC2",
+          "#CAE0DA",
+          "#EFF5F4"
+        ]
+      },
+      "teal-wash-text": {
+        "role": "primary",
+        "displayName": "Teal Wash Text",
+        "canonical": "#0A5246",
+        "tonalRamp": [
+          "#123B34",
+          "#1A6D5F",
+          "#1DA48D",
+          "#1CDFBF",
+          "#54E2CA",
+          "#8BE4D6",
+          "#BEECE4",
+          "#ECF8F6"
+        ]
+      },
+      "teal-wash-text-dark": {
+        "role": "primary",
+        "displayName": "Teal Wash Text (dark)",
+        "canonical": "#8FE0CE",
+        "tonalRamp": [
+          "#17352E",
+          "#256154",
+          "#30917C",
+          "#37C4A5",
+          "#68CEB7",
+          "#98D8CA",
+          "#C5E6DE",
+          "#EEF7F5"
+        ]
+      },
+      "satin-violet": {
+        "role": "secondary",
+        "displayName": "Satin Violet",
+        "canonical": "#5B47D6",
+        "tonalRamp": [
+          "#1A1637",
+          "#2B2265",
+          "#392A97",
+          "#452ECD",
+          "#7161D4",
+          "#9E94DC",
+          "#C8C3E8",
+          "#EFEDF7"
+        ]
+      },
+      "satin-violet-dark": {
+        "role": "secondary",
+        "displayName": "Satin Violet (dark)",
+        "canonical": "#A99BFF",
+        "tonalRamp": [
+          "#130C40",
+          "#1D0E78",
+          "#230BB7",
+          "#2401FB",
+          "#5A40F5",
+          "#8F7FF1",
+          "#C0B8F2",
+          "#EDEBFA"
+        ]
+      },
+      "violet-wash": {
+        "role": "secondary",
+        "displayName": "Violet Wash",
+        "canonical": "#EEEBFF",
+        "tonalRamp": [
+          "#140C40",
+          "#1E0E78",
+          "#240BB7",
+          "#2601FB",
+          "#5B40F5",
+          "#907FF1",
+          "#C1B8F2",
+          "#EDEBFA"
+        ]
+      },
+      "violet-wash-dark": {
+        "role": "secondary",
+        "displayName": "Violet Wash (dark)",
+        "canonical": "#25203F",
+        "tonalRamp": [
+          "#201E2F",
+          "#383255",
+          "#4E447D",
+          "#6255A6",
+          "#877DB8",
+          "#ABA5CB",
+          "#CFCCDF",
+          "#F1F0F5"
+        ]
+      },
+      "violet-ink": {
+        "role": "secondary",
+        "displayName": "Violet Ink",
+        "canonical": "#3F2FB0",
+        "tonalRamp": [
+          "#1B1735",
+          "#2C2562",
+          "#3B2F92",
+          "#4735C6",
+          "#7366CF",
+          "#9F97D9",
+          "#C8C4E6",
+          "#EFEEF7"
+        ]
+      },
+      "violet-ink-dark": {
+        "role": "secondary",
+        "displayName": "Violet Ink (dark)",
+        "canonical": "#CFC6FF",
+        "tonalRamp": [
+          "#140C40",
+          "#1F0E78",
+          "#260BB7",
+          "#2801FB",
+          "#5D40F5",
+          "#917FF1",
+          "#C1B8F2",
+          "#EDEBFA"
+        ]
+      },
+      "date-amber": {
+        "role": "tertiary",
+        "displayName": "Date Amber",
+        "canonical": "#9A4A08",
+        "tonalRamp": [
+          "#3E240F",
+          "#733F14",
+          "#AE5913",
+          "#EE730D",
+          "#EC9349",
+          "#EBB385",
+          "#EFD3BB",
+          "#F9F2EB"
+        ]
+      },
+      "date-amber-dark": {
+        "role": "tertiary",
+        "displayName": "Date Amber (dark)",
+        "canonical": "#F2AE5B",
+        "tonalRamp": [
+          "#3D2810",
+          "#714816",
+          "#AA6817",
+          "#E88813",
+          "#E8A24E",
+          "#E8BD87",
+          "#EED8BC",
+          "#F9F3EC"
+        ]
+      },
+      "amber-wash": {
+        "role": "tertiary",
+        "displayName": "Amber Wash",
+        "canonical": "#FDF3E4",
+        "tonalRamp": [
+          "#3D2B10",
+          "#714D16",
+          "#AB6F16",
+          "#E99312",
+          "#E9AA4D",
+          "#E9C287",
+          "#EEDABC",
+          "#F9F4EC"
+        ]
+      },
+      "amber-wash-dark": {
+        "role": "tertiary",
+        "displayName": "Amber Wash (dark)",
+        "canonical": "#33261A",
+        "tonalRamp": [
+          "#2F261E",
+          "#554332",
+          "#7C5F45",
+          "#A67C55",
+          "#B89A7D",
+          "#CAB7A5",
+          "#DFD5CC",
+          "#F5F2F0"
+        ]
+      },
+      "amber-edge": {
+        "role": "tertiary",
+        "displayName": "Amber Edge",
+        "canonical": "#F1D9B5",
+        "tonalRamp": [
+          "#382A14",
+          "#684B1F",
+          "#9B6C26",
+          "#D38F29",
+          "#D9A75D",
+          "#DFC091",
+          "#E9D9C1",
+          "#F7F3ED"
+        ]
+      },
+      "amber-edge-dark": {
+        "role": "tertiary",
+        "displayName": "Amber Edge (dark)",
+        "canonical": "#4A3722",
+        "tonalRamp": [
+          "#30271D",
+          "#574430",
+          "#806241",
+          "#AC804F",
+          "#BC9C79",
+          "#CDB9A3",
+          "#E0D6CA",
+          "#F5F2EF"
+        ]
+      },
+      "linen-ground": {
+        "role": "neutral",
+        "displayName": "Linen Ground",
+        "canonical": "#F4F3EF",
+        "tonalRamp": [
+          "#2B2921",
+          "#4D493A",
+          "#706A51",
+          "#958C67",
+          "#ACA58A",
+          "#C2BEAD",
+          "#DBD8D0",
+          "#F4F3F1"
+        ]
+      },
+      "linen-ground-dark": {
+        "role": "neutral",
+        "displayName": "Linen Ground (dark)",
+        "canonical": "#121110",
+        "tonalRamp": [
+          "#282625",
+          "#474340",
+          "#66615B",
+          "#857E76",
+          "#A09B95",
+          "#BBB8B5",
+          "#D7D5D3",
+          "#F3F2F2"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7E7E7E",
+          "#9B9B9B",
+          "#B8B8B8",
+          "#D5D5D5",
+          "#F2F2F2"
+        ]
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "Card (dark)",
+        "canonical": "#1C1B19",
+        "tonalRamp": [
+          "#282725",
+          "#464440",
+          "#65625C",
+          "#858077",
+          "#A09D96",
+          "#BBB9B5",
+          "#D7D6D3",
+          "#F3F2F2"
+        ]
+      },
+      "card-recessed": {
+        "role": "neutral",
+        "displayName": "Card Recessed",
+        "canonical": "#F1F0EB",
+        "tonalRamp": [
+          "#2B2922",
+          "#4D4A3A",
+          "#706B51",
+          "#948C68",
+          "#ABA58B",
+          "#C2BFAE",
+          "#DAD9D0",
+          "#F4F3F1"
+        ]
+      },
+      "card-recessed-dark": {
+        "role": "neutral",
+        "displayName": "Card Recessed (dark)",
+        "canonical": "#262421",
+        "tonalRamp": [
+          "#282724",
+          "#474440",
+          "#67625A",
+          "#867F75",
+          "#A19C94",
+          "#BCB9B4",
+          "#D7D6D3",
+          "#F3F2F2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#121417",
+        "tonalRamp": [
+          "#232629",
+          "#3D424A",
+          "#565E6B",
+          "#6E7B8D",
+          "#9099A6",
+          "#B1B7BF",
+          "#D2D4D9",
+          "#F1F2F3"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "#F3F1EC",
+        "tonalRamp": [
+          "#2C2920",
+          "#4F4937",
+          "#74694D",
+          "#9A8A61",
+          "#AFA486",
+          "#C5BDAB",
+          "#DCD8CF",
+          "#F4F3F1"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#4A505A",
+        "tonalRamp": [
+          "#242629",
+          "#3E4249",
+          "#585E69",
+          "#717B8A",
+          "#9299A4",
+          "#B2B7BE",
+          "#D2D4D8",
+          "#F2F2F3"
+        ]
+      },
+      "ink-secondary-dark": {
+        "role": "neutral",
+        "displayName": "Ink Secondary (dark)",
+        "canonical": "#B4B0A8",
+        "tonalRamp": [
+          "#282724",
+          "#47453F",
+          "#67635A",
+          "#878174",
+          "#A29D94",
+          "#BCB9B4",
+          "#D7D6D3",
+          "#F3F2F2"
+        ]
+      },
+      "separator": {
+        "role": "neutral",
+        "displayName": "Separator",
+        "canonical": "#EEECE6",
+        "tonalRamp": [
+          "#2B2921",
+          "#4E4839",
+          "#716950",
+          "#958A66",
+          "#ACA38A",
+          "#C3BDAD",
+          "#DBD8D0",
+          "#F4F3F1"
+        ]
+      },
+      "separator-dark": {
+        "role": "neutral",
+        "displayName": "Separator (dark)",
+        "canonical": "#2E2C29",
+        "tonalRamp": [
+          "#282725",
+          "#464440",
+          "#65625C",
+          "#857F77",
+          "#A09C96",
+          "#BBB9B5",
+          "#D7D5D3",
+          "#F3F2F2"
+        ]
+      },
+      "pane-rule": {
+        "role": "neutral",
+        "displayName": "Pane Rule",
+        "canonical": "#D9D6CE",
+        "tonalRamp": [
+          "#2A2823",
+          "#4A463D",
+          "#6B6556",
+          "#8D856E",
+          "#A6A08F",
+          "#BFBBB1",
+          "#D9D7D1",
+          "#F3F3F1"
+        ]
+      },
+      "pane-rule-dark": {
+        "role": "neutral",
+        "displayName": "Pane Rule (dark)",
+        "canonical": "#3A3834",
+        "tonalRamp": [
+          "#282725",
+          "#464440",
+          "#65625C",
+          "#848077",
+          "#A09C96",
+          "#BBB9B5",
+          "#D7D6D4",
+          "#F3F2F2"
+        ]
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Danger",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "#391614",
+          "#69221E",
+          "#9E2A23",
+          "#D72E25",
+          "#DB615A",
+          "#E1948F",
+          "#EAC3C0",
+          "#F8EDED"
+        ]
+      },
+      "danger-dark": {
+        "role": "error",
+        "displayName": "Danger (dark)",
+        "canonical": "#FF8A80",
+        "tonalRamp": [
+          "#40100C",
+          "#78170E",
+          "#B7180B",
+          "#FB1401",
+          "#F54F40",
+          "#F1887F",
+          "#F2BCB8",
+          "#FAECEB"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "top-level screen titles (Library, Inbox, Reminders, Ask)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "item titles on detail screens and welcome headings."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "section heads such as \"Coming up\", \"Collections\" and \"Recently saved\" (`SectionTitle`, marked as a header for VoiceOver)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "row titles and primary button labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "notes, extracted text and form fields."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "chips, secondary buttons and tile titles."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "row subtitles (\"Document, 12 Dec\") and empty-state messages, in Ink Secondary."
+      },
+      "group-header": {
+        "displayName": "Group Header",
+        "purpose": "date group labels (\"TODAY\", \"THIS WEEK\") with a right-aligned count, plus reminder lines in amber."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "collection tags, the On-device badge and archived tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hero-icon",
+        "value": "0 8pt 12pt rgba(0,0,0,0.15)",
+        "purpose": "App icon on the welcome screen."
+      },
+      {
+        "name": "share-hero",
+        "value": "0 10pt 24pt rgba(0,0,0,0.18)",
+        "purpose": "Preview image in the share extension sheet."
+      },
+      {
+        "name": "selection-mark",
+        "value": "0 1pt 2pt rgba(0,0,0,0.15)",
+        "purpose": "Selection circle over grid images."
+      }
+    ],
+    "motion": [
+      {
+        "name": "system",
+        "value": "SwiftUI and UIKit default transitions",
+        "purpose": "Push, sheet and menu motion are the system defaults; no custom curves."
+      },
+      {
+        "name": "pressed",
+        "value": "opacity 0.85 (primary) / 0.7 (secondary)",
+        "purpose": "Button press feedback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "horizontalSizeClass .compact (2-column grids)"
+      },
+      {
+        "name": "regular",
+        "value": "horizontalSizeClass .regular (1 column per 230pt, min 3; split view)"
+      },
+      {
+        "name": "floating-sidebar",
+        "value": "split view upright and detail fills full width"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one Bower Teal action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Save to vault</button>",
+      "css": ".ds-btn-primary{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;font-size:17px;font-weight:600;color:#FFFFFF;background:#0E6B5C;border:none;border-radius:9999px;height:50px;width:100%;max-width:360px;cursor:pointer;transition:opacity .15s}.ds-btn-primary:hover{opacity:.92}.ds-btn-primary:active{opacity:.85}.ds-btn-primary:focus-visible{outline:3px solid #45C2A8;outline-offset:2px}.ds-btn-primary:disabled{background:rgba(14,107,92,.4)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet supporting action, Card Recessed capsule.",
+      "html": "<button class=\"ds-btn-secondary\">Not now</button>",
+      "css": ".ds-btn-secondary{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;font-size:15px;font-weight:600;color:#121417;background:#F1F0EB;border:none;border-radius:9999px;min-height:44px;padding:0 16px;cursor:pointer}.ds-btn-secondary:hover{background:#EAE8E2}.ds-btn-secondary:active{opacity:.7}.ds-btn-secondary:focus-visible{outline:3px solid #0E6B5C;outline-offset:2px}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter or type chip with count; outlined on white.",
+      "html": "<span class=\"ds-chip\"><svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4z M7 9h10 M7 13h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>Notes 2</span>",
+      "css": ".ds-chip{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;font-size:15px;font-weight:500;color:#121417;background:#FFFFFF;border:1px solid #EEECE6;border-radius:9999px;height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:5px}.ds-chip:hover{background:#F4F3EF}"
+    },
+    {
+      "name": "Collection Tag",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Collection glyph and name in its hue; colour never alone.",
+      "html": "<span class=\"ds-tag\"><svg viewBox=\"0 0 24 24\" width=\"11\" height=\"11\" aria-hidden=\"true\"><path d=\"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/></svg>Warranties</span>",
+      "css": ".ds-tag{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;font-size:12px;font-weight:600;color:#1F6E99;background:#E3F2FB;border-radius:9999px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px}"
+    },
+    {
+      "name": "Item Row",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Thumbnail, title, meta, collection tag and amber reminder line inside a white card.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-row\"><div class=\"ds-thumb\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M6 3h8l4 4v14H6z M9 12h6 M9 16h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></div><div class=\"ds-row-text\"><div class=\"ds-row-title\">Gym membership card</div><div class=\"ds-row-meta\">Document, 12 Dec</div><div class=\"ds-row-date\">Expires 30 Nov</div></div></div></div>",
+      "css": ".ds-card{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;background:#FFFFFF;border-radius:22px;padding:16px;max-width:420px}.ds-row{display:flex;gap:12px;align-items:flex-start}.ds-thumb{width:52px;height:52px;border-radius:12px;background:#F1F0EB;color:#4A505A;display:flex;align-items:center;justify-content:center;flex:none}.ds-row-title{font-size:17px;font-weight:600;color:#121417}.ds-row-meta{font-size:15px;color:#4A505A;margin-top:3px}.ds-row-date{font-size:13px;font-weight:600;color:#9A4A08;margin-top:4px}"
+    },
+    {
+      "name": "Match Highlight",
+      "kind": "custom",
+      "refersTo": "match-highlight",
+      "description": "Words Ask matched, in Violet Ink on Violet Wash.",
+      "html": "<p class=\"ds-snippet\">WARRANTY CARD Model: <mark class=\"ds-match\">AirPurifier</mark> 300, valid 24 months from purchase.</p>",
+      "css": ".ds-snippet{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;font-size:13px;color:#4A505A;margin:0}.ds-match{color:#3F2FB0;background:#EEEBFF;font-weight:600;border-radius:3px;padding:0 2px}"
+    },
+    {
+      "name": "On-device Badge",
+      "kind": "custom",
+      "refersTo": "on-device-badge",
+      "description": "Shown on every AI reading or answer.",
+      "html": "<span class=\"ds-ondevice\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/></svg>On-device</span>",
+      "css": ".ds-ondevice{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;font-size:12px;font-weight:600;color:#3F2FB0;display:inline-flex;align-items:center;gap:4px}"
+    },
+    {
+      "name": "Glass Toolbar Cluster",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "Floating toolbar actions in a glass capsule; glass only for floating controls.",
+      "html": "<div class=\"ds-glass\"><button aria-label=\"Settings\">&#9881;</button><button aria-label=\"New save\">+</button><button aria-label=\"View and sort\">&#8801;</button></div>",
+      "css": ".ds-glass{display:inline-flex;gap:8px;padding:6px 10px;border-radius:9999px;background:rgba(255,255,255,.6);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.7)}.ds-glass button{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, sans-serif;font-size:22px;color:#0E6B5C;background:none;border:none;width:44px;height:44px;border-radius:9999px;cursor:pointer}.ds-glass button:hover{background:rgba(14,107,92,.08)}.ds-glass button:focus-visible{outline:3px solid #0E6B5C}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Keeper",
+    "overview": "Bowerbird looks after the things a person chose to keep: passports, receipts, the Wi-Fi password. Its look should earn the trust you give a careful, discreet keeper. It is steady and warm, and it never shows off. Most of every screen is a warm linen ground and plain white cards set in San Francisco. Colour is rare, and when it appears it means something specific: teal is the one thing to do, violet is what the device read for you, amber is a date that matters.\n\nThe keeper never shouts. Nothing glows or animates for its own sake, and nothing looks like a dashboard. It should not feel like a cold productivity tool (grey enterprise surfaces, dense tables, blue on everything). It should not feel like a flashy AI app either (gradients, sparkles, glowing purple everywhere). AI shows up quietly, as violet text and an \"On-device\" mark, not as spectacle.\n\nIt is native first. Navigation, sheets, menus, switches and lists are Apple's own. Brand comes through only where the platform leaves room: the tint, the warm neutrals, collection colours and glyphs, and the voice.",
+    "keyCharacteristics": [
+      "Warm linen ground with solid white cards; flat, with depth from tone rather than shadow.",
+      "Three accents, each with one job: teal for the action, violet for AI, amber for time.",
+      "Eight collection hues, always paired with an SF Symbol glyph.",
+      "San Francisco through Dynamic Type text styles; bold section titles, quiet secondary text.",
+      "Continuous rounded corners and capsules throughout; Liquid Glass only on floating controls.",
+      "Every colour has a designed dark-mode pair."
+    ],
+    "rules": [
+      {
+        "name": "The One Teal Rule",
+        "body": "Bower Teal marks the one main action on a screen and is never decoration. If two things on a screen are teal-filled, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Violet Means AI Rule",
+        "body": "Satin Violet appears only where the on-device AI read, matched, suggested or answered. Buttons, headings and decoration are never violet.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Means Time Rule",
+        "body": "Date Amber is reserved for dates, deadlines, reminders and expiry. A non-date in amber reads as a warning that does not exist.",
+        "section": "colors"
+      },
+      {
+        "name": "The Glyph Always Rule",
+        "body": "A collection colour never appears without its SF Symbol glyph or name, so colour is never the only signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Solid Content Rule",
+        "body": "Content sits on solid surfaces. Liquid Glass (iOS 26, or ultra-thin material earlier) is only for floating controls such as toolbar clusters and the capture button cluster, never for cards or rows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour from `Palette` or `CollectionHue` light/dark pairs; never a single raw hex.",
+      "**Do** keep Bower Teal (#0E6B5C / #45C2A8) for the one main action per screen.",
+      "**Do** mark AI output with Satin Violet and the On-device badge, and nothing else with violet.",
+      "**Do** show dates and reminders in Date Amber (#9A4A08 / #F2AE5B).",
+      "**Do** pair every collection colour with its SF Symbol glyph.",
+      "**Do** use Dynamic Type text styles and SF Symbols; check large accessibility sizes and dark mode.",
+      "**Do** use continuous corners: 22pt cards, 16pt tiles, 12pt thumbnails, capsules for controls.",
+      "**Do** use system controls, menus, sheets and the system tab bar."
+    ],
+    "donts": [
+      "**Don't** let it drift toward a cold productivity tool: grey enterprise surfaces, dense tables, blue on everything.",
+      "**Don't** make AI flashy: no gradients, sparkles, glows or purple washes beyond the match highlight.",
+      "**Don't** add drop shadows to cards or rows; depth comes from Linen Ground, Card and Card Recessed.",
+      "**Don't** put Liquid Glass behind content; it is for floating controls only.",
+      "**Don't** use teal, violet or amber decoratively or outside their single job.",
+      "**Don't** show a grey placeholder square for an item; use its picture, its words, or its hue and symbol.",
+      "**Don't** hard-code point sizes for text (the avatar initials are the one sized exception)."
+    ]
+  }
+}

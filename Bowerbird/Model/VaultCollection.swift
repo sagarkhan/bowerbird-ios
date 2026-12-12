@@ -42,6 +42,30 @@ enum CollectionGlyph {
         "fork.knife", "house", "book.closed", "heart.text.square", "graduationcap",
         "wrench.and.screwdriver", "gift", "pawprint", "leaf", "tag", "star", "archivebox",
     ]
+
+    /// What VoiceOver says for a symbol, instead of its SF Symbol name.
+    static func name(_ glyph: String) -> String {
+        switch glyph {
+        case "receipt": "Receipt"
+        case "checkmark.shield": "Shield"
+        case "person.text.rectangle": "ID card"
+        case "airplane": "Plane"
+        case "car": "Car"
+        case "fork.knife": "Food"
+        case "house": "House"
+        case "book.closed": "Book"
+        case "heart.text.square": "Health"
+        case "graduationcap": "School"
+        case "wrench.and.screwdriver": "Tools"
+        case "gift": "Gift"
+        case "pawprint": "Pet"
+        case "leaf": "Leaf"
+        case "tag": "Tag"
+        case "star": "Star"
+        case "archivebox": "Archive box"
+        default: glyph
+        }
+    }
 }
 
 @Model

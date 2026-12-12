@@ -203,6 +203,53 @@ final class Reminder {
     }
 }
 
+extension Reminder {
+    /// The date the person cares about: the one found in the item, else when
+    /// the reminder fires.
+    var whenDate: Date { eventDate ?? dueDate }
+
+    /// The date found in the item is behind us.
+    var hasPassed: Bool { whenDate < Calendar.current.startOfDay(for: Date()) }
+
+    /// "Expires 30 Nov", or once it's gone by, "Expired 30 Nov".
+    var eventLine: String? {
+        guard let eventDate else { return nil }
+        let day = eventDate.formatted(.dateTime.day().month(.abbreviated))
+        guard hasPassed else { return "\(eventLabel) \(day)" }
+        let past = switch eventLabel {
+        case "Expires": "Expired"
+        case "Renews": "Renewed"
+        case "Return by": "Return was due"
+        case "Warranty ends": "Warranty ended"
+        case "Due": "Was due"
+        default: eventLabel
+        }
+        return "\(past) \(day)"
+    }
+
+    /// The one-line date for rows and pills: `eventLine`, else when it fires.
+    var shortLine: String {
+        eventLine ?? "\(eventLabel) \(dueDate.formatted(.dateTime.day().month(.abbreviated)))"
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    /// "in 3 days", "12 days ago", "today": always about `whenDate`, so it
+    /// agrees with `eventLine` beside it.
+    var relativeWhen: String {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()),
+                                           to: calendar.startOfDay(for: whenDate)).day ?? 0
+        switch days {
+        case 0: return "today"
+        case 1: return "tomorrow"
+        case -1: return "yesterday"
+        case 2..<30: return "in \(days) days"
+        case -29 ... -2: return "\(-days) days ago"
+        default: return whenDate.formatted(.relative(presentation: .named))
+        }
+    }
+}
+
 extension String {
     /// A short title from free text: the first sentence of the first line,
     /// cut at a word boundary.
