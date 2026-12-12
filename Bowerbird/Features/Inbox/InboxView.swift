@@ -86,6 +86,8 @@ private struct InboxRow: View {
                 }
             }
             .font(.caption)
+            // Under the title, not the thumbnail: thumbnail (52) plus gap (12).
+            .padding(.leading, 64)
         }
     }
 }

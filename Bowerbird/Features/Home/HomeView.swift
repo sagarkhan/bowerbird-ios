@@ -399,7 +399,8 @@ struct HomeView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(collection.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.text).lineLimit(1, accessibility: nil)
-                Text("\(collection.count)").font(.caption).foregroundStyle(Palette.secondary)
+                Text(collection.count == 1 ? "1 item" : "\(collection.count) items")
+                    .font(.caption).foregroundStyle(Palette.secondary)
             }
         }
     }

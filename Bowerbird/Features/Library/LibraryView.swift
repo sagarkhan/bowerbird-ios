@@ -32,11 +32,28 @@ struct LibraryView: View {
                                     }
                             }
                             Button { creating = true } label: {
-                                Label("New collection", systemImage: "plus")
-                                    .font(.subheadline.weight(.semibold))
-                                    .frame(maxWidth: .infinity, minHeight: 92)
-                                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                        .strokeBorder(Palette.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                                // Sized by a hidden copy of a collection card's
+                                // layout, so it matches its neighbours' height
+                                // at every text size.
+                                VStack(alignment: .leading, spacing: 10) {
+                                    CollectionBadge(hue: .amber, glyph: "plus")
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("New").font(.headline)
+                                        Text("0 items").font(.subheadline)
+                                    }
+                                }
+                                .hidden()
+                                .padding(14)
+                                .frame(maxWidth: .infinity)
+                                .overlay {
+                                    Label("New collection", systemImage: "plus")
+                                        .font(.subheadline.weight(.semibold))
+                                        .multilineTextAlignment(.center)
+                                        .padding(.horizontal, 8)
+                                }
+                                .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .strokeBorder(Palette.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                                .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                             }
                             .buttonStyle(.plain)
                         }
