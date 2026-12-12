@@ -95,7 +95,7 @@ struct ShareView: View {
                 .background(Palette.card2, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             if model.drafting {
-                Label("Reading it on this iPhone…", systemImage: "sparkles")
+                Label("Reading it on this device…", systemImage: "sparkles")
                     .font(.footnote)
                     .foregroundStyle(Palette.secondary)
                     .symbolEffect(.pulse)
@@ -104,7 +104,7 @@ struct ShareView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
                         Image(systemName: "sparkles")
-                        Text("Read on this iPhone")
+                        Text("Read on this device")
                         Spacer(minLength: 4)
                         Button("Remove") { model.clearDraft() }
                             .fontWeight(.semibold)

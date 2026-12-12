@@ -20,7 +20,7 @@ struct InboxView: View {
                 } else {
                     List {
                         if processor.isWorking {
-                            Label("Reading new saves on this iPhone…", systemImage: "sparkles")
+                            Label("Reading new saves on this device…", systemImage: "sparkles")
                                 .font(.subheadline)
                                 .foregroundStyle(Palette.ai)
                                 .listRowBackground(Palette.aiSoft)

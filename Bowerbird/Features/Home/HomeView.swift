@@ -20,9 +20,15 @@ struct HomeView: View {
     @State private var openCollection: VaultCollection?
     @State private var detailPath = NavigationPath()
     @SceneStorage("home.sidebarHidden") private var sidebarHidden = false
-    /// Upright, the sidebar floats over the saves instead of sitting beside
-    /// them, so choosing something there should put it away.
-    @State private var sidebarFloats = false
+    /// The sidebar floats over the saves instead of sitting beside them
+    /// (an unfolded Duo held upright), so choosing something there should
+    /// put it away. An iPad has room for both even upright.
+    private var sidebarFloats: Bool { splitUpright && detailFillsSplit }
+    @State private var splitUpright = false
+    @State private var splitWidth: CGFloat = 0
+    @State private var detailWidth: CGFloat = 0
+    /// The saves take the whole width: the sidebar is over them or hidden.
+    private var detailFillsSplit: Bool { splitWidth > 0 && detailWidth >= splitWidth - 1 }
     /// The floating sidebar was put away. Kept apart from `sidebarHidden` so
     /// turning the device back to landscape brings the sidebar back.
     @State private var floatingSidebarClosed = false
@@ -161,11 +167,14 @@ struct HomeView: View {
                     .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
                     .navigationDestination(for: VaultCollection.self) { CollectionDetailView(collection: $0) }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { detailWidth = $0 }
         }
         .navigationSplitViewStyle(.balanced)
-        .onGeometryChange(for: Bool.self) { $0.size.width < $0.size.height } action: { upright in
-            sidebarFloats = upright
-            if !upright { floatingSidebarClosed = false }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+            splitWidth = size.width
+            splitUpright = size.width < size.height
+            // Landscape always has room for the sidebar beside the saves.
+            if !splitUpright { floatingSidebarClosed = false }
         }
     }
 
@@ -457,7 +466,7 @@ struct HomeView: View {
     private var firstRun: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Save your first thing").font(.title2.weight(.bold))
-            Text("Share from any app with the Share button, or add something here. Bowerbird reads it on this iPhone, so you can find it later by asking.")
+            Text("Share from any app with the Share button, or add something here. Bowerbird reads it on this device, so you can find it later by asking.")
                 .foregroundStyle(Palette.secondary)
             CaptureButton(style: .prominent)
             VStack(alignment: .leading, spacing: 12) {

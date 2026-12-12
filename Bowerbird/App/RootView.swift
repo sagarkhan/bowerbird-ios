@@ -34,7 +34,9 @@ struct RootView: View {
                 AskView()
             }
         }
-        .tabViewStyle(.sidebarAdaptable)
+        // A tab bar only: on iPad, a tab sidebar would sit beside Home's own
+        // sidebar of collections, two sidebars with two toggles.
+        .tabViewStyle(.tabBarOnly)
         .overlay {
             if lock.isLocked { LockScreen() }
         }

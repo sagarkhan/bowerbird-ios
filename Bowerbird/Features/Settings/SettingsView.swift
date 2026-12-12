@@ -46,7 +46,7 @@ struct SettingsView: View {
 
             Section {
                 HStack(spacing: 8) {
-                    trust("On-device", "AI never leaves this iPhone")
+                    trust("On-device", "AI never leaves this device")
                     trust("No servers", settings.syncsWithICloud ? "Sync via your iCloud" : "Kept on this device")
                     trust("No tracking", "Data not collected")
                 }
@@ -108,8 +108,8 @@ struct SettingsView: View {
                 Text("Apple Intelligence")
             } footer: {
                 Text(SmartAssist.isAvailable
-                     ? "Descriptions: when you share to Bowerbird, Apple Intelligence reads it on this iPhone and writes a short description, kept under Text read on this device. Your note stays yours to write. The one-tap Save to Bowerbird action skips this.\n\nSorting: each new item goes into the collection that fits, chosen from your own collections and the built-in ones. You can move it any time."
-                     : "Needs an iPhone with Apple Intelligence turned on for descriptions. Without it, sorting uses simple keyword rules.")
+                     ? "Descriptions: when you share to Bowerbird, Apple Intelligence reads it on this device and writes a short description, kept under Text read on this device. Your note stays yours to write. The one-tap Save to Bowerbird action skips this.\n\nSorting: each new item goes into the collection that fits, chosen from your own collections and the built-in ones. You can move it any time."
+                     : "Needs a device with Apple Intelligence turned on for descriptions. Without it, sorting uses simple keyword rules.")
             }
 
             Section {

@@ -75,7 +75,7 @@ struct WelcomeView: View {
     }
 
     private var featuresPage: some View {
-        ScrollView {
+        CenteredPage {
             VStack(alignment: .leading, spacing: 22) {
                 Text("Save it once.\nFind it in seconds.")
                     .multilineTextAlignment(.center)
@@ -96,7 +96,6 @@ struct WelcomeView: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }
-        .scrollBounceBehavior(.basedOnSize)
     }
 
     private var birdPage: some View {
@@ -114,7 +113,7 @@ struct WelcomeView: View {
     }
 
     private var profilePage: some View {
-        ScrollView {
+        CenteredPage {
             VStack(spacing: 22) {
                 VStack(spacing: 8) {
                     Text("First, what should we call you?")
@@ -132,7 +131,6 @@ struct WelcomeView: View {
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -182,5 +180,27 @@ struct WelcomeView: View {
         .padding(.horizontal, 32)
         .frame(maxWidth: 560)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A page that scrolls when it has to (a small phone, large text) and
+/// otherwise sits a little above the middle like the other pages, instead of
+/// at the top of a tall screen such as an iPad's.
+private struct CenteredPage<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var height: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                content
+                Spacer(minLength: 0)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: height)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
     }
 }

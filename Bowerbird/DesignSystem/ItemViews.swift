@@ -73,7 +73,7 @@ struct ItemRow: View {
             if item.isSensitive {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(Palette.secondary)
-                    .accessibilityLabel("Hidden behind Face ID")
+                    .accessibilityLabel("Hidden behind \(AppLock.biometryName)")
             }
         }
         .padding(.vertical, 4)

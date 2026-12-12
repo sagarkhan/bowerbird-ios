@@ -10,7 +10,8 @@ struct LibraryView: View {
     @State private var selecting = false
     @State private var selected = Set<PersistentIdentifier>()
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    /// Two across on a phone, more as the screen widens (iPad, unfolded Duo).
+    private let columns = [GridItem(.adaptive(minimum: 160), spacing: 12)]
 
     var body: some View {
         NavigationStack {
@@ -48,7 +49,7 @@ struct LibraryView: View {
                     }
                 }
                 .padding(16)
-                .frame(maxWidth: 760)
+                .frame(maxWidth: 1100)
                 .frame(maxWidth: .infinity)
             }
             .background(Palette.ground)

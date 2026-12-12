@@ -80,7 +80,9 @@ final class AppSettings {
 final class AppLock {
     var isLocked = false
 
-    static var biometryName: String {
+    /// Face ID, Touch ID (many iPads) or passcode. Read once: it doesn't
+    /// change while the app runs.
+    static let biometryName: String = {
         let context = LAContext()
         _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         switch context.biometryType {
@@ -89,7 +91,7 @@ final class AppLock {
         case .opticID: return "Optic ID"
         default: return "passcode"
         }
-    }
+    }()
 
     func lockIfNeeded(_ settings: AppSettings) {
         if settings.lockEnabled { isLocked = true }
