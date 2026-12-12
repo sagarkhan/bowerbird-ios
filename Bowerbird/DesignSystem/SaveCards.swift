@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 // Cards for recent saves: each kind looks like what it is, and nothing is a
 // grey square. A photo or link shows its picture; a note shows its words;
@@ -8,13 +7,13 @@ import UIKit
 /// Decoded thumbnails, so scrolling doesn't decode the same image twice.
 @MainActor
 enum ThumbnailCache {
-    private static let cache = NSCache<NSString, UIImage>()
+    private static let cache = NSCache<NSString, PlatformImage>()
 
-    static func image(for item: Item) -> UIImage? {
+    static func image(for item: Item) -> PlatformImage? {
         guard let data = item.thumbnailData else { return nil }
         let key = "\(item.id.uuidString)-\(data.count)" as NSString
         if let image = cache.object(forKey: key) { return image }
-        guard let image = UIImage(data: data) else { return nil }
+        guard let image = PlatformImage(data: data) else { return nil }
         cache.setObject(image, forKey: key)
         return image
     }
@@ -92,13 +91,13 @@ struct SaveCard: View {
         [item.siteName.isEmpty ? item.kind.label : item.siteName, item.savedAgo].joined(separator: " · ")
     }
 
-    private func picture(_ image: UIImage) -> some View {
+    private func picture(_ image: PlatformImage) -> some View {
         // Keep very tall or very wide pictures from taking over the grid.
         let ratio = min(max(image.size.width / max(image.size.height, 1), 0.75), 1.8)
         return Color.clear
             .aspectRatio(ratio, contentMode: .fit)
             .overlay {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(platformImage: image).resizable().scaledToFill()
             }
             .clipped()
             .overlay {
@@ -195,7 +194,7 @@ struct PinnedTile: View {
         VStack(alignment: .leading, spacing: 6) {
             ZStack {
                 if !hidden, let image = ThumbnailCache.image(for: item) {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    Image(platformImage: image).resizable().scaledToFill()
                 } else {
                     item.hue.soft
                     Image(systemName: hidden ? "lock.fill" : item.kind.symbol)

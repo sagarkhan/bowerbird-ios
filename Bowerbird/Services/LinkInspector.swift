@@ -1,5 +1,4 @@
 import LinkPresentation
-import UIKit
 
 /// Fetches a link's title and preview image, the way Messages does.
 @MainActor
@@ -34,8 +33,8 @@ enum LinkInspector {
 
     private static func loadImage(_ provider: NSItemProvider) async -> Data? {
         await withCheckedContinuation { continuation in
-            provider.loadObject(ofClass: UIImage.self) { object, _ in
-                let data = (object as? UIImage)?.jpegData(compressionQuality: 0.8)
+            provider.loadObject(ofClass: PlatformImage.self) { object, _ in
+                let data = (object as? PlatformImage)?.jpegData(compressionQuality: 0.8)
                 continuation.resume(returning: data.flatMap { TextReader.thumbnail(fromImage: $0) })
             }
         }

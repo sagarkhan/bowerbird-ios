@@ -296,6 +296,13 @@ Calm and pill-shaped, one loud button per screen at most.
 - **Tab bar:** the system tab bar with Search as its own role tab. Badges show Inbox and suggested-reminder counts.
 - **Home sidebar:** profile greeting with avatar, an Ask field, the "new saves to check" teal-wash card, Coming up, and a Collections list with badge, name and count. The selected row gets a Teal Wash fill.
 
+### Mac
+- **Window:** one main window. Sidebar (Home, Inbox, Reminders, Library, then Collections with their glyph and count, Settings… at the foot), the saves in a grid of tiles, and the chosen save in the inspector (⌥⌘I). Inbox and Reminders reuse the iOS lists.
+- **Tiles:** 4:3 picture or kind glyph on the collection's soft hue, title and subtitle under it. The selected tile gets a Teal Wash fill and a 2pt Teal ring. Click selects, double-click opens the file in its own app, the link in the browser, or a note in an item window.
+- **Inspector:** preview, title, collection chip, amber reminder rows, the violet "Text read on this Mac" box with the On-device mark, then Open and Share. Hidden items show a lock card until Touch ID.
+- **Saving:** New save in the toolbar (note, link, files, clipboard), File menu shortcuts, a dashed Teal drop overlay over the whole window, and Quick save from the menu bar or ⌥⌘V in any app.
+- **Ask:** the toolbar search field (⌘K) swaps the grid for matches, best match first.
+
 ## Do's and Don'ts
 
 ### Do:

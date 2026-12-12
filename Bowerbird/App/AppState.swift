@@ -45,10 +45,27 @@ final class AppSettings {
     /// Applies on next launch: the vault store is opened once.
     var localOnly: Bool { didSet { defaults.set(localOnly, forKey: "localOnly") } }
     var hasSeenWelcome: Bool { didSet { defaults.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
-    /// What the person asked to be called. Kept on this device only.
-    var profileName: String { didSet { defaults.set(profileName, forKey: "profileName") } }
-    /// A small square JPEG, or nil for initials.
-    var profilePhoto: Data? { didSet { defaults.set(profilePhoto, forKey: "profilePhoto") } }
+    /// What the person asked to be called. Follows them to their other
+    /// devices through iCloud when sync is on.
+    var profileName: String {
+        didSet {
+            defaults.set(profileName, forKey: "profileName")
+            pushProfile()
+        }
+    }
+    /// A small square JPEG, or nil for initials. Synced like the name.
+    var profilePhoto: Data? {
+        didSet {
+            defaults.set(profilePhoto, forKey: "profilePhoto")
+            pushProfile()
+        }
+    }
+
+    @ObservationIgnored private let cloud = NSUbiquitousKeyValueStore.default
+    @ObservationIgnored private var pullingProfile = false
+    /// The name and photo go through iCloud key-value storage, which is
+    /// tiny and separate from the vault itself.
+    private var syncsProfile: Bool { ModelStore.usesCloud }
 
     /// Items whose expiry date has passed go into the Archived collection.
     var autoArchiveExpired: Bool { didSet { defaults.set(autoArchiveExpired, forKey: "autoArchiveExpired") } }
@@ -59,7 +76,7 @@ final class AppSettings {
     /// True when this build has iCloud, the person hasn't turned it off and
     /// they're signed in to iCloud.
     var syncsWithICloud: Bool {
-        AppConfig.iCloudEnabled && !localOnly && FileManager.default.ubiquityIdentityToken != nil
+        ModelStore.usesCloud && FileManager.default.ubiquityIdentityToken != nil
     }
 
     init() {
@@ -71,6 +88,34 @@ final class AppSettings {
         profileName = defaults.string(forKey: "profileName") ?? ""
         profilePhoto = defaults.data(forKey: "profilePhoto")
         autoArchiveExpired = defaults.bool(forKey: "autoArchiveExpired")
+        guard syncsProfile else { return }
+        NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+                                               object: cloud, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.pullProfile() }
+        }
+        cloud.synchronize()
+        if cloud.string(forKey: "profileName") == nil, !profileName.isEmpty {
+            pushProfile()
+        } else {
+            pullProfile()
+        }
+    }
+
+    private func pushProfile() {
+        guard syncsProfile, !pullingProfile else { return }
+        cloud.set(profileName, forKey: "profileName")
+        if let profilePhoto { cloud.set(profilePhoto, forKey: "profilePhoto") } else { cloud.removeObject(forKey: "profilePhoto") }
+    }
+
+    /// Takes the name and photo set on another device. An empty name there
+    /// never wipes one set here.
+    private func pullProfile() {
+        guard let name = cloud.string(forKey: "profileName"), !name.isEmpty else { return }
+        pullingProfile = true
+        defer { pullingProfile = false }
+        if name != profileName { profileName = name }
+        let photo = cloud.data(forKey: "profilePhoto")
+        if photo != profilePhoto { profilePhoto = photo }
     }
 }
 
@@ -89,7 +134,11 @@ final class AppLock {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
         case .opticID: return "Optic ID"
+        #if os(macOS)
+        default: return "your password"
+        #else
         default: return "passcode"
+        #endif
         }
     }()
 

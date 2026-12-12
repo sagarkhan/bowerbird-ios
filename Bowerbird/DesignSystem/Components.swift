@@ -24,7 +24,7 @@ extension View {
     /// floating controls only; content stays solid.
     @ViewBuilder
     func glassCapsule() -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             self.glassEffect(.regular.interactive(), in: .capsule)
         } else {
             self.background(.ultraThinMaterial, in: Capsule())
@@ -87,7 +87,7 @@ private struct TitleMode: ViewModifier {
 
     func body(content: Content) -> some View {
         if apply {
-            content.navigationBarTitleDisplayMode(inline ? .inline : .automatic)
+            content.inlineNavigationTitle(inline)
         } else {
             content
         }

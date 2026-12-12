@@ -1,7 +1,6 @@
 import AVFoundation
 import ImageIO
 import PDFKit
-import UIKit
 import UniformTypeIdentifiers
 import Vision
 
@@ -56,7 +55,7 @@ enum TextReader {
     static func thumbnail(fromImage data: Data, maxPixel: Int = 600) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = downscaled(source, maxPixel: maxPixel) else { return nil }
-        return UIImage(cgImage: image).jpegData(compressionQuality: 0.8)
+        return PlatformImage(cgImage: image).jpegData(compressionQuality: 0.8)
     }
 
     static func thumbnail(fromPDF data: Data) -> Data? {
@@ -72,7 +71,7 @@ enum TextReader {
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 600, height: 600)
         guard let image = try? await generator.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image else { return nil }
-        return UIImage(cgImage: image).jpegData(compressionQuality: 0.8)
+        return PlatformImage(cgImage: image).jpegData(compressionQuality: 0.8)
     }
 
     private static func downscaled(_ source: CGImageSource, maxPixel: Int) -> CGImage? {

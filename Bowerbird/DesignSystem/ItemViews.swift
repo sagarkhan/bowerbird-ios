@@ -11,7 +11,7 @@ struct ItemThumbnail: View {
         let masked = item.isMasked(in: settings)
         ZStack {
             if !masked, let image = ThumbnailCache.image(for: item) {
-                Image(uiImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .scaledToFill()
             } else {

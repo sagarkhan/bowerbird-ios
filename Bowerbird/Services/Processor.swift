@@ -31,7 +31,9 @@ final class Processor {
         let descriptor = FetchDescriptor<Item>(predicate: #Predicate { $0.processedVersion < version },
                                                sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         guard let items = try? context.fetch(descriptor), !items.isEmpty else { return }
-        for item in items {
+        // With sync on, the device a save was made on reads it; the others
+        // get the result through iCloud instead of reading it again.
+        for item in items where LocalOrigin.shouldProcess(item) {
             await process(item, in: context)
             try? context.save()
         }
@@ -108,6 +110,7 @@ final class Processor {
 
         suggestReminders(for: item, in: context)
         item.processedVersion = Processor.version
+        LocalOrigin.clear(item.id)
         item.touch()
         Spotlight.index(item)
     }

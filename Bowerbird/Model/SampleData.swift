@@ -84,11 +84,20 @@ enum SampleData {
     }
 
     private static func swatch(_ hex: UInt32) -> Data? {
+        #if os(iOS)
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 120, height: 120))
         return renderer.jpegData(withCompressionQuality: 0.8) { ctx in
             UIColor(hex: hex).setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: 120, height: 120))
         }
+        #else
+        let image = NSImage(size: NSSize(width: 120, height: 120), flipped: false) { rect in
+            NSColor(hex: hex).setFill()
+            rect.fill()
+            return true
+        }
+        return image.jpegData(compressionQuality: 0.8)
+        #endif
     }
 
     static var previewContainer: ModelContainer {

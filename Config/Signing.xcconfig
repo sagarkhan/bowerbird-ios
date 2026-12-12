@@ -13,7 +13,7 @@ BOWERBIRD_BUNDLE_PREFIX = com.cytrix.bowerbird
 
 // Free = free Apple ID (personal team): no iCloud sync, vault stays on device.
 // Paid = Apple Developer Program: iCloud sync through your CloudKit private database.
-BOWERBIRD_PLAN = Free
+BOWERBIRD_PLAN = Paid
 
 // Built from the values above. No need to change.
 BOWERBIRD_APP_GROUP = group.$(BOWERBIRD_BUNDLE_PREFIX)
@@ -22,3 +22,6 @@ BOWERBIRD_APP_ENTITLEMENTS = Config/Bowerbird-$(BOWERBIRD_PLAN).entitlements
 BOWERBIRD_ICLOUD_Free = NO
 BOWERBIRD_ICLOUD_Paid = YES
 BOWERBIRD_ICLOUD = $(BOWERBIRD_ICLOUD_$(BOWERBIRD_PLAN))
+
+// The Mac build is sandboxed and needs its own entitlements.
+BOWERBIRD_MAC_ENTITLEMENTS = Config/Bowerbird-Mac-$(BOWERBIRD_PLAN).entitlements

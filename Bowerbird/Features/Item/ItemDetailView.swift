@@ -40,7 +40,7 @@ struct ItemDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Palette.ground)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar { toolbar }
         .safeAreaInset(edge: .bottom) {
             if reviewing && item.isInInbox {
@@ -243,7 +243,7 @@ struct ItemDetailView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .barTrailing) {
             if !isHidden { shareButton }
             Menu {
                 if let url = item.url {
@@ -362,8 +362,8 @@ struct ItemPreview: View {
         } label: {
             ZStack {
                 Palette.card2
-                if let data = item.thumbnailData, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFit()
+                if let data = item.thumbnailData, let image = PlatformImage(data: data) {
+                    Image(platformImage: image).resizable().scaledToFit()
                 } else {
                     Image(systemName: item.kind.symbol).font(.system(size: 44)).foregroundStyle(Palette.secondary)
                 }
@@ -390,8 +390,8 @@ struct ItemPreview: View {
         if let url = item.url {
             Link(destination: url) {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let data = item.thumbnailData, let image = UIImage(data: data) {
-                        Image(uiImage: image)
+                    if let data = item.thumbnailData, let image = PlatformImage(data: data) {
+                        Image(platformImage: image)
                             .resizable()
                             .scaledToFill()
                             .frame(height: 190)

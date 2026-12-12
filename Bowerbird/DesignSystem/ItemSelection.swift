@@ -56,9 +56,7 @@ private struct SelectAndShare: ViewModifier {
         content
             .environment(\.itemSelection, selecting ? $selected : nil)
             .toolbar { toolbar }
-            .sheet(item: $sharing) { payload in
-                ShareSheet(items: payload.items).presentationDetents([.medium, .large])
-            }
+            .sharePicker($sharing)
             .onChange(of: items.map(\.persistentModelID)) { _, ids in
                 // The list changed: keep only choices that are still in it.
                 selected.formIntersection(ids)
@@ -69,17 +67,17 @@ private struct SelectAndShare: ViewModifier {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         if selecting {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .barLeading) {
                 Button(selected == allIDs ? "Deselect All" : "Select All") {
                     selected = selected == allIDs ? [] : allIDs
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .barTrailing) {
                 Button("Share", systemImage: "square.and.arrow.up", action: share)
                     .disabled(selected.isEmpty)
                     .accessibilityLabel(selected.isEmpty ? "Share" : "Share \(selected.count) items")
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .barTrailing) {
                 Button("Done") {
                     selecting = false
                     selected = []
@@ -87,7 +85,7 @@ private struct SelectAndShare: ViewModifier {
                 .fontWeight(.semibold)
             }
         } else if selectButton && !items.isEmpty {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .barTrailing) {
                 Button("Select") {
                     hideKeyboard()
                     selecting = true

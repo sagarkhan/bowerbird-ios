@@ -15,7 +15,7 @@ import FoundationModels
 enum NoteDrafter {
     static var isAvailable: Bool {
         #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) { return SystemLanguageModel.default.isAvailable }
+        if #available(iOS 26.0, macOS 26.0, *) { return SystemLanguageModel.default.isAvailable }
         #endif
         return false
     }
@@ -25,7 +25,7 @@ enum NoteDrafter {
         let facts = await describe(parts, in: folder)
         guard !facts.isEmpty else { return nil }
         #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             guard let note = await withTimeout(seconds: 15, { await ModelNote.write(from: facts) }) else { return nil }
             // The model sometimes adds prices, years or model numbers it
             // wasn't given. A note with an invented fact is worse than none.
@@ -127,14 +127,14 @@ enum NoteDrafter {
 }
 
 #if canImport(FoundationModels)
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable
 private struct DraftNote {
     @Guide(description: "One sentence, 8 to 20 words, using only facts from the input")
     var note: String
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private enum ModelNote {
     static func write(from facts: String) async -> String? {
         let session = LanguageModelSession(instructions: """

@@ -4,7 +4,15 @@ import Foundation
 enum AppConfig {
     private static var info: [String: Any] { Bundle.main.infoDictionary ?? [:] }
 
-    static var appGroup: String { info["BowerbirdAppGroup"] as? String ?? "" }
+    /// The Mac app has no extensions to share with yet, and reaching for an
+    /// app group it isn't entitled to makes macOS ask the person for access.
+    static var appGroup: String {
+        #if os(macOS)
+        ""
+        #else
+        info["BowerbirdAppGroup"] as? String ?? ""
+        #endif
+    }
     static var iCloudContainer: String { info["BowerbirdICloudContainer"] as? String ?? "" }
     /// True when the build uses the Paid plan (CloudKit entitlement present).
     static var iCloudEnabled: Bool { (info["BowerbirdICloudEnabled"] as? String) == "YES" }

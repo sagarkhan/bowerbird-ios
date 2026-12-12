@@ -44,11 +44,11 @@ struct InboxView: View {
             .navigationTitle("Inbox")
             .toolbar {
                 if items.count > 1 {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .barLeading) {
                         Button("Keep all") { items.forEach(keep) }
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
+                ToolbarItem(placement: .barTrailing) { CaptureButton() }
             }
             .navigationDestination(for: Item.self) { ItemDetailView(item: $0, reviewing: true) }
         }

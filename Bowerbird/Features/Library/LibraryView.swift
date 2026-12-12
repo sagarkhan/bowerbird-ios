@@ -72,10 +72,10 @@ struct LibraryView: View {
             .navigationTitle(selecting ? selectionTitle(selected) : "Library")
             .toolbar {
                 if !selecting {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .barTrailing) {
                         BrowseMenu(onSelect: items.isEmpty ? nil : { selecting = true })
                     }
-                    ToolbarItem(placement: .topBarTrailing) { CaptureButton() }
+                    ToolbarItem(placement: .barTrailing) { CaptureButton() }
                 }
             }
             .selectAndShare(items, selecting: $selecting, selected: $selected)
@@ -147,10 +147,10 @@ struct CollectionDetailView: View {
         .navigationBarBackButtonHidden(selecting)
         .toolbar {
             if !selecting {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .barTrailing) {
                     BrowseMenu(context: .collection, onSelect: items.isEmpty ? nil : { selecting = true })
                 }
-                ToolbarItem(placement: .topBarTrailing) { Button("Edit") { editing = true } }
+                ToolbarItem(placement: .barTrailing) { Button("Edit") { editing = true } }
             }
         }
         .selectAndShare(items, selecting: $selecting, selected: $selected)
@@ -177,7 +177,7 @@ struct KindListView: View {
         .navigationBarBackButtonHidden(selecting)
         .toolbar {
             if !selecting {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .barTrailing) {
                     BrowseMenu(context: .kind, onSelect: items.isEmpty ? nil : { selecting = true })
                 }
             }
@@ -249,7 +249,7 @@ struct CollectionEditor: View {
                 }
             }
             .navigationTitle(collection == nil ? "New collection" : "Edit collection")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

@@ -13,6 +13,7 @@ enum Importer {
     static func note(_ text: String, title: String = "", in context: ModelContext) -> Item {
         let item = Item(kind: .note, title: title, note: text)
         context.insert(item)
+        LocalOrigin.mark(item.id)
         return item
     }
 
@@ -21,6 +22,7 @@ enum Importer {
         let item = Item(kind: .link, note: note, url: url.absoluteString)
         item.siteName = LinkInspector.siteName(for: url)
         context.insert(item)
+        LocalOrigin.mark(item.id)
         return item
     }
 
@@ -28,6 +30,7 @@ enum Importer {
     static func data(_ data: Data, filename: String, type: UTType, note: String = "", in context: ModelContext) -> Item {
         let item = Item(kind: ItemKind.from(type), note: note)
         context.insert(item)
+        LocalOrigin.mark(item.id)
         let attachment = Attachment(filename: filename, typeIdentifier: type.identifier, data: data)
         context.insert(attachment)
         attachment.item = item
@@ -59,6 +62,7 @@ enum Importer {
         return count
     }
 
+    #if os(iOS)
     /// Several scanned pages become one PDF.
     @discardableResult
     static func scan(_ pages: [UIImage], in context: ModelContext) -> Item? {
@@ -80,15 +84,26 @@ enum Importer {
         guard let jpeg = image.jpegData(compressionQuality: 0.9) else { return nil }
         return data(jpeg, filename: "Photo.jpg", type: .jpeg, in: context)
     }
+    #endif
 
     /// Whatever is on the clipboard: links, text or images.
     static func pasteboard(in context: ModelContext) -> Int {
+        #if os(iOS)
         let board = UIPasteboard.general
-        if let url = board.url, url.scheme?.hasPrefix("http") == true {
+        let boardURL = board.url
+        let boardImages = board.images
+        let boardString = board.string
+        #else
+        let board = NSPasteboard.general
+        let boardURL = (board.readObjects(forClasses: [NSURL.self]) as? [URL])?.first
+        let boardImages = board.readObjects(forClasses: [NSImage.self]) as? [NSImage]
+        let boardString = board.string(forType: .string)
+        #endif
+        if let url = boardURL, url.scheme?.hasPrefix("http") == true {
             link(url, in: context)
             return 1
         }
-        if let images = board.images, !images.isEmpty {
+        if let images = boardImages, !images.isEmpty {
             var count = 0
             for image in images {
                 if let jpeg = image.jpegData(compressionQuality: 0.9) {
@@ -98,7 +113,7 @@ enum Importer {
             }
             return count
         }
-        if let text = board.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+        if let text = boardString?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
             if let url = URL(string: text), url.scheme?.hasPrefix("http") == true, !text.contains(" ") {
                 link(url, in: context)
             } else {

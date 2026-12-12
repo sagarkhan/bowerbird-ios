@@ -15,7 +15,7 @@ enum SmartAssist {
 
     static var isAvailable: Bool {
         #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return SystemLanguageModel.default.isAvailable
         }
         #endif
@@ -24,7 +24,7 @@ enum SmartAssist {
 
     static func insight(kind: String, title: String, text: String) async -> Insight? {
         #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return await ModelBridge.insight(kind: kind, title: title, text: text)
         }
         #endif
@@ -35,7 +35,7 @@ enum SmartAssist {
     /// them, nil when the model can't say.
     static func collection(for item: String, choices: [String]) async -> String? {
         #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return await ModelBridge.collection(for: item, choices: choices)
         }
         #endif
@@ -53,7 +53,7 @@ enum SmartAssist {
     /// One or two sentences answering the question from the sources only.
     static func answer(question: String, sources: [String]) async -> WrittenAnswer? {
         #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return await ModelBridge.answer(question: question, sources: sources)
         }
         #endif
@@ -62,7 +62,7 @@ enum SmartAssist {
 }
 
 #if canImport(FoundationModels)
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable
 struct GeneratedInsight {
     @Guide(description: "A short, specific title of 2 to 6 words naming what this saved item is")
@@ -73,7 +73,7 @@ struct GeneratedInsight {
     var tags: [String]
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable
 struct GeneratedAnswer {
     @Guide(description: "True only if the sources clearly answer the question")
@@ -84,14 +84,14 @@ struct GeneratedAnswer {
     var sources: [Int]
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable
 struct ChosenCollection {
     @Guide(description: "The one collection name from the list that fits best, copied exactly, or None")
     var collection: String
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private enum ModelBridge {
     static func collection(for item: String, choices: [String]) async -> String? {
         guard SystemLanguageModel.default.isAvailable, !choices.isEmpty else { return nil }

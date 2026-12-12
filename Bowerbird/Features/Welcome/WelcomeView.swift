@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// First launch: what Bowerbird is, what it can do, why it's named after a
@@ -255,3 +256,4 @@ private struct CenteredPage<Content: View>: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
     }
 }
+#endif

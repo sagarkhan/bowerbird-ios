@@ -1,3 +1,4 @@
+#if os(iOS)
 import CoreSpotlight
 import SwiftData
 import SwiftUI
@@ -76,6 +77,7 @@ struct RootView: View {
         Importer.importDrops(in: context)
         processor.run(in: context)
         if settings.autoArchiveExpired { Archiver.archiveExpired(in: context) }
+        Task { await SyncMaintenance.run(in: context) }
     }
 
     private var openItem: Binding<Item?> {
@@ -113,3 +115,4 @@ private struct LockScreen: View {
         .task { await lock.unlock() }
     }
 }
+#endif

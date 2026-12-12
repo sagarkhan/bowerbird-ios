@@ -36,6 +36,35 @@ For the share sheet to hand items to the app, both targets need the same app
 group (`group.<prefix>`). Xcode creates it the first time you build with
 automatic signing.
 
+## iCloud sync
+
+On the `Paid` plan the iPhone, iPad and Mac apps share one CloudKit container
+(`iCloud.<prefix>`), so they share one vault. Each person's data lives in their
+own private database and uses their own iCloud storage. The profile name and
+photo travel separately through iCloud key-value storage.
+
+- **First build:** Xcode creates the container and the Mac development profile
+  when you build with automatic signing. On the command line that needs
+  `-allowProvisioningUpdates`, plus `-allowProvisioningDeviceRegistration` the
+  first time a Mac builds.
+- **Schema:** run a Debug build once with the `-initCloudKitSchema` launch
+  argument after changing the model. It sends every record type and field to
+  the CloudKit development environment. Before an App Store release, open the
+  CloudKit Console and deploy the schema to production; production apps can't
+  sync record types that were never deployed.
+- **Model rules:** every property has a default, relationships are optional,
+  nothing is unique. Add fields freely; never rename or delete one that has
+  shipped.
+- **Two devices, one save:** the device a save was made on reads it (OCR,
+  dates, collection); others wait 15 minutes before stepping in. Copies made
+  when two devices act before hearing from each other, such as two "Receipts"
+  collections or the same date found twice, are merged after each sync by
+  `SyncMaintenance`, the same way on every device.
+- **Per device:** Spotlight and reminder notifications are rebuilt on each
+  device from the synced vault. Settings like appearance and lock stay per
+  device.
+- `-sampleVault` uses its own local store, so sample saves never reach iCloud.
+
 ## Versioning
 
 Bowerbird follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`,
@@ -118,6 +147,6 @@ swift Tools/make-icon.swift
 - Tested in the simulator: sharing a link from Safari, several photos from
   Photos, and a PDF plus a text file from Files; OCR and link previews.
   Not yet tested: real camera receipts, sharing from YouTube or Instagram,
-  CloudKit sync between devices.
-- The Mac app is not started yet. The iPad layout uses the adaptive sidebar
-  but hasn't been reviewed on a device.
+  CloudKit sync between real devices.
+- The iPad layout uses the adaptive sidebar but hasn't been reviewed on a
+  device.

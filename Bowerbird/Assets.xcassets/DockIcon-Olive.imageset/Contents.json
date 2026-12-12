@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "DockIcon-Olive.png",
+      "idiom": "mac"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

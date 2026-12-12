@@ -1,23 +1,19 @@
 import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 // Design system v2 "Satin Bower". One teal for the main action, violet for
 // anything the on-device AI found, amber for dates. Warm neutrals. Accents,
 // secondary text and edges get stronger values under Increase Contrast.
 
-extension UIColor {
-    convenience init(hex: UInt32, alpha: CGFloat = 1) {
-        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255,
-                  green: CGFloat((hex >> 8) & 0xFF) / 255,
-                  blue: CGFloat(hex & 0xFF) / 255,
-                  alpha: alpha)
-    }
-}
-
 extension Color {
     /// A color that follows light and dark mode, and Increase Contrast when
     /// stronger values are given (they default to the regular ones).
     init(light: UInt32, dark: UInt32, lightHigh: UInt32? = nil, darkHigh: UInt32? = nil) {
+        #if os(iOS)
         self.init(uiColor: UIColor { traits in
             let isDark = traits.userInterfaceStyle == .dark
             if traits.accessibilityContrast == .high {
@@ -25,6 +21,16 @@ extension Color {
             }
             return UIColor(hex: isDark ? dark : light)
         })
+        #else
+        self.init(nsColor: NSColor(name: nil) { appearance in
+            let match = appearance.bestMatch(from: [.aqua, .darkAqua,
+                                                    .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua])
+            let isDark = match == .darkAqua || match == .accessibilityHighContrastDarkAqua
+            let high = match == .accessibilityHighContrastAqua || match == .accessibilityHighContrastDarkAqua
+            if high { return NSColor(hex: isDark ? (darkHigh ?? dark) : (lightHigh ?? light)) }
+            return NSColor(hex: isDark ? dark : light)
+        })
+        #endif
     }
 }
 

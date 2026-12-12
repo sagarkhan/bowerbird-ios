@@ -1,4 +1,9 @@
+import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case teal, satin, olive
@@ -16,6 +21,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 
 @MainActor
 enum AppIconManager {
+    #if os(iOS)
     static var current: AppIconChoice {
         AppIconChoice.from(alternateName: UIApplication.shared.alternateIconName)
     }
@@ -27,4 +33,26 @@ enum AppIconManager {
         guard isSupported, choice != current else { return }
         try await UIApplication.shared.setAlternateIconName(choice.alternateName)
     }
+    #else
+    // A Mac app's Dock icon can change while it runs; Finder and a closed
+    // app's Dock tile keep the primary icon.
+    private static let key = "macDockIcon"
+
+    static var current: AppIconChoice {
+        AppIconChoice(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .teal
+    }
+
+    static var isSupported: Bool { true }
+
+    static func set(_ choice: AppIconChoice) async throws {
+        UserDefaults.standard.set(choice.rawValue, forKey: key)
+        applySaved()
+    }
+
+    /// Puts the chosen icon in the Dock. Call at launch.
+    static func applySaved() {
+        let choice = current
+        NSApp.applicationIconImage = choice == .teal ? nil : NSImage(named: "DockIcon-\(choice.label)")
+    }
+    #endif
 }

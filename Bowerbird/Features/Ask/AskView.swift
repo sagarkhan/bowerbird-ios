@@ -61,7 +61,7 @@ struct AskView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
-            .environment(\.editMode, .constant(selecting ? .active : .inactive))
+            .listEditing(selecting)
             .navigationTitle(selecting ? selectionTitle(selected) : "Ask")
             .readableWidth(titleScreen: true, forceInline: selecting)
             .selectAndShare(matches.map(\.item), selecting: $selecting, selected: $selected, selectButton: true)
@@ -164,15 +164,6 @@ struct AskView: View {
     }
 }
 
-/// Puts the keyboard away without leaving the search, so the results and
-/// the tab bar are in view.
-@MainActor
-func hideKeyboard() {
-    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    for scene in UIApplication.shared.connectedScenes {
-        (scene as? UIWindowScene)?.windows.forEach { $0.endEditing(true) }
-    }
-}
 
 private extension View {
     /// The system search field in the toolbar, on wide screens only.

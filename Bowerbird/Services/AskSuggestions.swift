@@ -1,5 +1,9 @@
 import Foundation
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Questions to try in Ask, made from what this person has actually saved:
 /// dates coming up, IDs, notes, receipts and recent links. Every question
@@ -77,14 +81,25 @@ enum AskSuggestions {
         guard let first = name.split(separator: " ").first, first.count > 1,
               first.dropFirst().allSatisfy(\.isLowercase), first.first?.isUppercase == true else { return name }
         let word = first.lowercased()
-        let checker = UITextChecker()
         let code = Locale.current.language.languageCode?.identifier ?? "en"
         // Without a dictionary for the language, leave the name as written.
-        guard let language = UITextChecker.availableLanguages.first(where: { $0 == code || $0.hasPrefix(code + "_") }) else { return name }
-        let miss = checker.rangeOfMisspelledWord(in: word, range: NSRange(location: 0, length: word.utf16.count),
-                                                 startingAt: 0, wrap: false, language: language)
-        guard miss.location == NSNotFound else { return name }
+        guard isDictionaryWord(word, languageCode: code) else { return name }
         return word + name.dropFirst(first.count)
+    }
+
+    private static func isDictionaryWord(_ word: String, languageCode code: String) -> Bool {
+        #if os(iOS)
+        guard let language = UITextChecker.availableLanguages.first(where: { $0 == code || $0.hasPrefix(code + "_") }) else { return false }
+        let miss = UITextChecker().rangeOfMisspelledWord(in: word, range: NSRange(location: 0, length: word.utf16.count),
+                                                         startingAt: 0, wrap: false, language: language)
+        return miss.location == NSNotFound
+        #else
+        let checker = NSSpellChecker.shared
+        guard let language = checker.availableLanguages.first(where: { $0 == code || $0.hasPrefix(code + "_") }) else { return false }
+        let miss = checker.checkSpelling(of: word, startingAt: 0, language: language, wrap: false,
+                                         inSpellDocumentWithTag: 0, wordCount: nil)
+        return miss.location == NSNotFound
+        #endif
     }
 
     /// A short, specific name for the item, or nil when it only has a

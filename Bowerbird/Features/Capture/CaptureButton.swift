@@ -1,10 +1,13 @@
 import PhotosUI
 import SwiftData
 import SwiftUI
+#if os(iOS)
 import VisionKit
+#endif
 
 /// "New save": every way in, from one button. Saving is instant; reading
 /// happens in the background and new saves land in the Inbox.
+#if os(iOS)
 struct CaptureButton: View {
     enum Style { case toolbar, prominent }
     var style: Style = .toolbar
@@ -117,6 +120,7 @@ struct CaptureButton: View {
 }
 
 // MARK: - Composers
+#endif
 
 struct NoteComposer: View {
     var onSave: () -> Void
@@ -135,7 +139,7 @@ struct NoteComposer: View {
                     .focused($focused)
             }
             .navigationTitle("New note")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -174,10 +178,7 @@ struct LinkComposer: View {
             Form {
                 Section {
                     TextField("Paste or type a link", text: $address)
-                        .keyboardType(.URL)
-                        .textContentType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                        .urlEntry()
                         .focused($focused)
                 } footer: {
                     Text("Works with YouTube, Instagram, TikTok, Facebook, articles and any website. The title and preview are fetched for you.")
@@ -185,7 +186,7 @@ struct LinkComposer: View {
                 TextField("Why you saved it (optional)", text: $note, axis: .vertical)
             }
             .navigationTitle("Save a link")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -198,7 +199,12 @@ struct LinkComposer: View {
                 }
             }
             .onAppear {
-                if let copied = UIPasteboard.general.url, address.isEmpty { address = copied.absoluteString }
+                #if os(iOS)
+                let copied = UIPasteboard.general.url
+                #else
+                let copied = (NSPasteboard.general.readObjects(forClasses: [NSURL.self]) as? [URL])?.first
+                #endif
+                if let copied, address.isEmpty { address = copied.absoluteString }
                 focused = true
             }
         }
@@ -208,6 +214,7 @@ struct LinkComposer: View {
 
 // MARK: - UIKit bridges
 
+#if os(iOS)
 struct DocumentScanner: UIViewControllerRepresentable {
     var onFinish: ([UIImage]) -> Void
 
@@ -265,3 +272,4 @@ struct CameraPicker: UIViewControllerRepresentable {
         }
     }
 }
+#endif

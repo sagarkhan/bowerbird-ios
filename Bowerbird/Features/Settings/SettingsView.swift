@@ -1,9 +1,11 @@
+#if os(iOS)
 import SwiftData
 import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppSettings.self) private var settings
+    @Environment(SyncMonitor.self) private var sync
     @Query private var items: [Item]
 
     @State private var exportURL: URL?
@@ -76,8 +78,8 @@ struct SettingsView: View {
             } header: {
                 Text("Privacy")
             } footer: {
-                Text(settings.localOnly
-                     ? "Sync is off. Takes effect the next time you open Bowerbird."
+                Text(settings.localOnly == sync.enabled && AppConfig.iCloudEnabled
+                     ? (settings.localOnly ? "Sync stops the next time you open Bowerbird." : "Sync starts the next time you open Bowerbird.")
                      : "Hidden items need \(AppLock.biometryName) to open and never appear in Spotlight.")
             }
 
@@ -113,9 +115,21 @@ struct SettingsView: View {
             }
 
             Section {
+                LabeledContent("iCloud sync") {
+                    HStack(spacing: 8) {
+                        if sync.isSyncing { ProgressView().controlSize(.small) }
+                        Text(sync.status)
+                    }
+                }
+            } header: {
+                Text("iCloud")
+            } footer: {
+                Text(sync.detail)
+            }
+
+            Section {
                 LabeledContent("Items", value: "\(items.count)")
                 LabeledContent("Files", value: ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))
-                LabeledContent("iCloud sync", value: settings.syncsWithICloud ? "On" : "Off")
                 Button {
                     export()
                 } label: {
@@ -129,7 +143,8 @@ struct SettingsView: View {
             } header: {
                 Text("Storage")
             } footer: {
-                Text("Photos and files use your own iCloud space. Export gives you every original plus the text read from it, as a ZIP. Yours to keep.")
+                Text((sync.enabled ? "Photos and files use your own iCloud space. " : "")
+                     + "Export gives you every original plus the text read from it, as a ZIP. Yours to keep.")
             }
 
             Section("About") {
@@ -173,10 +188,6 @@ struct SettingsView: View {
             do { exportURL = try Exporter.exportAll(in: context) } catch { exportError = error.localizedDescription }
         }
     }
-}
-
-extension URL: @retroactive Identifiable {
-    public var id: String { absoluteString }
 }
 
 /// Teal (default), Satin and Olive. iOS confirms the change with its own alert.
@@ -238,11 +249,4 @@ struct AppIconPicker: View {
         }
     }
 }
-
-struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
-    }
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
-}
+#endif

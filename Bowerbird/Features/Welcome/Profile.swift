@@ -1,3 +1,4 @@
+#if os(iOS)
 import ImagePlayground
 import PhotosUI
 import SwiftUI
@@ -232,3 +233,4 @@ enum Greeting {
         name.split(separator: " ").first.map(String.init) ?? name
     }
 }
+#endif
