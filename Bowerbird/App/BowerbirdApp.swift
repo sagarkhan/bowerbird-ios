@@ -85,10 +85,12 @@ struct BowerbirdApp: App {
 
     /// The app's shared state, appearance and tint, for every window.
     private func wired(_ view: some View) -> some View {
+        // The app runs on Apple Intelligence: no device, no app.
+        let gated = AIGate { view }
         #if os(macOS)
-        let base = view.environment(mac)
+        let base = gated.environment(mac)
         #else
-        let base = view
+        let base = gated
         #endif
         return base
             .environment(settings)
