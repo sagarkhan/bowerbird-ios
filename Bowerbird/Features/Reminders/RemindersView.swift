@@ -14,7 +14,8 @@ struct RemindersView: View {
         NavigationStack {
             List {
                 if !suggested.isEmpty {
-                    Section {
+                    ListGroup("Suggested from your saves",
+                              footer: "Found in receipts, warranties and documents. Nothing is set until you confirm.") {
                         ForEach(suggested) { reminder in
                             VStack(alignment: .leading, spacing: 8) {
                                 link(reminder)
@@ -27,13 +28,9 @@ struct RemindersView: View {
                             }
                             .listRowBackground(Palette.timeSoft)
                         }
-                    } header: {
-                        Text("Suggested from your saves")
-                    } footer: {
-                        Text("Found in receipts, warranties and documents. Nothing is set until you confirm.")
                     }
                 }
-                Section("Upcoming") {
+                ListGroup("Upcoming") {
                     if upcoming.isEmpty {
                         Text("No reminders yet").foregroundStyle(Palette.secondary)
                     }
@@ -51,7 +48,7 @@ struct RemindersView: View {
                     }
                 }
                 if !done.isEmpty {
-                    Section("Done") {
+                    ListGroup("Done") {
                         ForEach(done) { reminder in
                             Text(reminder.title).strikethrough().foregroundStyle(Palette.secondary)
                         }
@@ -87,5 +84,46 @@ struct RemindersView: View {
         withAnimation { reminder.isDone = true }
         ReminderScheduler.cancel(reminder)
         try? context.save()
+    }
+}
+
+/// A titled group of rows. On the Mac a list floats each section header
+/// over the rows, and AppKit then draws an opaque band across the column
+/// under the toolbar; there the title is the group's first row instead.
+private struct ListGroup<Content: View>: View {
+    let title: String
+    let footer: String?
+    let content: Content
+
+    init(_ title: String, footer: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.footer = footer
+        self.content = content()
+    }
+
+    var body: some View {
+        #if os(macOS)
+        Section {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.secondary)
+                .listRowSeparator(.hidden)
+            content
+            if let footer {
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondary)
+                    .listRowSeparator(.hidden)
+            }
+        }
+        #else
+        Section {
+            content
+        } header: {
+            Text(title)
+        } footer: {
+            if let footer { Text(footer) }
+        }
+        #endif
     }
 }
