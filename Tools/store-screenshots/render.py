@@ -39,7 +39,7 @@ SIZES = {
 # In a headline, "\n" is a line break and *word* is set in italics.
 SHOTS = [
     ("iphone", "01-home", "iphone/1-home.png", "Everything worth\nkeeping, *one\nquestion away*", "Save in a tap. No folders, no filing."),
-    ("iphone", "02-ask", "iphone/2-ask.png", "Just *ask*", "Find any save in plain words."),
+    ("iphone", "02-ask", "iphone/2-ask.png", "Just *ask*", "Get an answer from your saves, in plain words."),
     ("iphone", "03-read", "iphone/3-read.png", "It reads what\nyou *save*", "Text in photos and PDFs, read on this device."),
     ("iphone", "04-reminders", "iphone/4-reminders.png", "Never miss a\n*return date*", "Dates in your saves become reminders."),
     ("iphone", "05-library", "iphone/5-library.png", "Sorted *for you*", "Suggested collections, never required."),
@@ -56,7 +56,7 @@ SHOTS = [
     ("inner", "02-read", "duo/inner-2-read.png", "It reads what you *save*", "Text in photos and PDFs, read on this device."),
     ("inner", "03-library", "duo/inner-3-library.png", "Sorted *for you*", "Suggested collections, never required."),
     ("outer", "04-outer-home", "duo/outer-1-home.png", "Folded or\n*open*", "A layout for each screen."),
-    ("outer", "05-outer-ask", "duo/outer-2-ask.png", "Just *ask*", "Find any save in plain words."),
+    ("outer", "05-outer-ask", "duo/outer-2-ask.png", "Just *ask*", "Get an answer from your saves, in plain words."),
     ("outer", "06-outer-reminders", "duo/outer-3-reminders.png", "Never miss a\n*return date*", "Dates in your saves become reminders."),
     ("outer", "07-private", None, "Private by\n*construction*", ""),
 
