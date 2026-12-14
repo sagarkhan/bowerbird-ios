@@ -11,4 +11,4 @@ MARKETING_VERSION = 1.0.0
 
 // Build number. Raise it by one for every build uploaded to App Store
 // Connect or TestFlight, even when MARKETING_VERSION stays the same.
-CURRENT_PROJECT_VERSION = 3
+CURRENT_PROJECT_VERSION = 4
