@@ -24,7 +24,7 @@ Apple's limits (shown in brackets).
 
 ## Promotional text [170]
 
-Save anything in a tap, then just ask. Bowerbird reads your photos, documents and links on your device, reminds you before things expire and finds them in seconds.
+Built on Apple Intelligence. Save anything in a tap, then just ask: Bowerbird reads your photos, documents and links on your device and finds them in seconds.
 
 ## Keywords [100]
 
@@ -32,7 +32,7 @@ vault,notes,receipts,documents,organizer,search,scan,warranty,passport,links,rem
 
 ## Description [4000]
 
-Bowerbird is a private vault for the things you keep. Save photos, documents, links and notes without filing them, then find them by asking in plain language.
+Bowerbird is a private vault for the things you keep. Save photos, documents, links and notes without filing them, then find them by asking in plain language. Built on Apple Intelligence, it reads, sorts and answers right on your device.
 
 SOUND FAMILIAR?
 • You message yourself in a chat app so you won't forget a code, an address or an idea, then scroll for ages to find it again.
@@ -74,7 +74,8 @@ MADE FOR EVERY SCREEN
 FREE
 Every feature is free. No ads, purchases or subscriptions.
 
-Bowerbird works best on a device that supports Apple Intelligence, with it turned on. Without it, saving, reading text, reminders and search still work, but descriptions and written answers don't appear.
+REQUIRES APPLE INTELLIGENCE
+Bowerbird is built on Apple Intelligence. It needs an iPhone or iPad that supports Apple Intelligence, running iOS 26 or later, with Apple Intelligence turned on.
 
 ## What's New (version 1.0.0)
 
@@ -103,7 +104,7 @@ Export compliance: `ITSAppUsesNonExemptEncryption = NO` is set in the Info.plist
 Thank you for reviewing Bowerbird.
 
 WHAT IT DOES
-Bowerbird is a personal vault for one person. Users save photos, documents, links, notes and files (from the share sheet or the + button), and the app reads them on device: text with Vision, link titles with LinkPresentation, dates with NSDataDetector, and on devices with Apple Intelligence a title, description and collection with the Foundation Models framework. Users find things again by asking in plain language (the Ask tab), which shows the saved items it used.
+Bowerbird is a personal vault for one person. Users save photos, documents, links, notes and files (from the share sheet or the + button), and the app reads them on device: text with Vision, link titles with LinkPresentation, dates with NSDataDetector, and with Apple Intelligence (the Foundation Models framework) a title, description and collection. Users find things again by asking in plain language (the Ask tab), which shows the saved items it used.
 
 HOW TO TEST
 1. Open Bowerbird, enter any name on the welcome screen (or skip), and allow notifications if you like.
@@ -113,7 +114,7 @@ HOW TO TEST
 5. Settings > Privacy: "Lock with Face ID" and "Hide IDs and documents".
 
 APPLE INTELLIGENCE
-Titles, descriptions and written answers need a device with Apple Intelligence turned on. On other devices every screen still works: saving, text reading, reminders and keyword search, without the written descriptions and answers.
+Bowerbird is built on Apple Intelligence and opens only where the on-device model is available (SystemLanguageModel.default.availability). On a device that isn't eligible it shows a screen explaining the requirement. If Apple Intelligence is turned off it asks the user to turn it on in Settings > Apple Intelligence & Siri, and opens once it is on. While the model is still downloading it waits and opens by itself. Please review on an iPhone or iPad with Apple Intelligence turned on.
 
 BACKGROUND MODES
 - remote-notification: used only by SwiftData with CloudKit to keep the user's own devices in sync.
@@ -136,7 +137,7 @@ The same app record carries a native Mac app (universal purchase, same bundle ID
 
 ### Mac description [4000]
 
-Bowerbird is a private vault for the things you keep. Save documents, screenshots, links and notes without filing them, then find them by asking in plain language.
+Bowerbird is a private vault for the things you keep. Save documents, screenshots, links and notes without filing them, then find them by asking in plain language. Built on Apple Intelligence, it reads, sorts and answers right on your Mac.
 
 SOUND FAMILIAR?
 • You message yourself in a chat app so you won't forget a code, an address or an idea, then scroll for ages to find it again.
@@ -175,7 +176,8 @@ PRIVATE BY CONSTRUCTION
 ONE PURCHASE, EVERY DEVICE
 Bowerbird is free on Mac, iPhone and iPad. No ads, purchases or subscriptions.
 
-Bowerbird works best on a Mac that supports Apple Intelligence, with it turned on. Without it, saving, reading text, reminders and search still work, but descriptions don't appear.
+REQUIRES APPLE INTELLIGENCE
+Bowerbird is built on Apple Intelligence. It needs a Mac with Apple silicon that supports Apple Intelligence, running macOS 26 or later, with Apple Intelligence turned on.
 
 ### Mac What's New
 
@@ -186,7 +188,7 @@ First release.
 Thank you for reviewing Bowerbird for Mac.
 
 WHAT IT DOES
-Bowerbird is a personal vault for one person. Users save files, images, PDFs, links and notes, and the app reads them on device: text with Vision, link titles with LinkPresentation, dates with NSDataDetector, and on Macs with Apple Intelligence a title, description and collection with the Foundation Models framework. Users find things again by asking in plain language from the toolbar search field.
+Bowerbird is a personal vault for one person. Users save files, images, PDFs, links and notes, and the app reads them on device: text with Vision, link titles with LinkPresentation, dates with NSDataDetector, and with Apple Intelligence (the Foundation Models framework) a title, description and collection. Users find things again by asking in plain language from the toolbar search field.
 
 HOW TO TEST
 1. Open Bowerbird. Enter any name on the welcome screen (or skip), and allow notifications if you like.
@@ -197,7 +199,7 @@ HOW TO TEST
 6. Bowerbird > Settings > Privacy: "Lock with Touch ID" and hiding IDs and documents.
 
 APPLE INTELLIGENCE
-Titles and descriptions need a Mac with Apple Intelligence turned on. On other Macs every screen still works: saving, text reading, reminders and keyword search.
+Bowerbird is built on Apple Intelligence and opens only where the on-device model is available (SystemLanguageModel.default.availability). On a Mac that isn't eligible it shows a screen explaining the requirement. If Apple Intelligence is turned off it asks the user to turn it on in System Settings > Apple Intelligence & Siri, and opens once it is on. While the model is still downloading it waits and opens by itself. Please review on a Mac with Apple Intelligence turned on.
 
 GLOBAL SHORTCUT
 Option-Command-V is registered with RegisterEventHotKey only to open Bowerbird's own Quick save window. The app does not monitor keystrokes and needs no Accessibility or Input Monitoring permission.
