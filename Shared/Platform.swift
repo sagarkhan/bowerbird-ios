@@ -8,6 +8,7 @@ import UIKit
 
 typealias PlatformImage = UIImage
 typealias PlatformColor = UIColor
+typealias PlatformFont = UIFont
 
 extension Image {
     init(platformImage: PlatformImage) { self.init(uiImage: platformImage) }
@@ -17,6 +18,7 @@ import AppKit
 
 typealias PlatformImage = NSImage
 typealias PlatformColor = NSColor
+typealias PlatformFont = NSFont
 
 extension Image {
     init(platformImage: PlatformImage) { self.init(nsImage: platformImage) }

@@ -1,0 +1,139 @@
+# App Store listing - Bowerbird 1.0.0
+
+Text to paste into App Store Connect. Character counts are checked against
+Apple's limits (shown in brackets).
+
+## App information
+
+| Field | Value |
+|---|---|
+| Name [30] | Bowerbird: Save & Ask (Home Screen name stays "Bowerbird") |
+| Subtitle [30] | Find anything you've kept |
+| Primary category | Productivity |
+| Secondary category | Utilities |
+| Price | Free, all regions except China mainland (the app uses on-device generative AI, which needs a separate China filing) |
+| Bundle ID | com.cytrix.bowerbird |
+| SKU | bowerbird-ios |
+| Platforms | iOS (iPhone and iPad). The native Mac app shares the bundle ID; add macOS to the same record later for a universal purchase. |
+| Age rating | Answer "None" / "No" to every content question. No unrestricted web access (link previews only fetch the title and image of a link the user saved), no user-generated content shared with others, no messaging, no ads. Expected result: 4+ |
+| Copyright | 2026 Sagar Khan |
+| Privacy Policy URL | https://www.hexobyte.com/bowerbird/privacy.html |
+| Support URL | https://www.hexobyte.com/bowerbird/support.html |
+| Marketing URL (optional) | https://www.hexobyte.com/bowerbird/ |
+
+## Promotional text [170]
+
+Save anything in a tap, then just ask. Bowerbird reads your photos, documents and links on your device, reminds you before things expire and finds them in seconds.
+
+## Keywords [100]
+
+vault,notes,receipts,documents,organizer,search,scan,warranty,passport,links,reminders,private,AI
+
+## Description [4000]
+
+Bowerbird is a private vault for the things you keep. Save photos, documents, links and notes without filing them, then find them by asking in plain language.
+
+SAVE IN A TAP
+• Share to Bowerbird from any app: links, text, photos, videos, audio, PDFs and any other file, several at once.
+• Or tap + to scan a document, take a photo, pick files, paste or write a quick note.
+• No folders to choose. New saves land in your Inbox, ready to check when you have a moment.
+
+IT READS WHAT YOU SAVE
+• Text in photos and PDFs is read on your device, so a photo of a receipt is as searchable as a note.
+• Links get their title and preview.
+• Apple Intelligence suggests a clear title, a short description and the collection that fits. You confirm; nothing is set without you.
+
+JUST ASK
+• "When does my passport expire?" "What's the cabin Wi-Fi?" "Where did I park?"
+• Ask answers in plain words and shows the saves it used, so you can check.
+• Library and Spotlight are there when you'd rather browse or search.
+
+NEVER MISS A DATE
+• Return windows, warranty ends, renewals and expiry dates found in your saves become suggested reminders.
+• Confirm the ones you want and get a notification before the day.
+• Expired documents can move to Archived on their own. Nothing is deleted.
+
+PRIVATE BY CONSTRUCTION
+• Everything is read on your device. There is no Bowerbird server and no cloud AI.
+• Lock the app with Face ID or Touch ID, and hide IDs and documents so they need Face ID to open. Hidden items never show in Spotlight.
+• Sync between iPhone, iPad and Mac uses your own iCloud, or keep your vault on one device only.
+• No account, no ads, no tracking. Export everything at any time.
+
+MADE FOR EVERY SCREEN
+• iPhone, iPad and the unfolded iPhone Duo, with a sidebar on wider screens.
+• Light, dark or system appearance, and three app icons to choose from.
+
+FREE
+Every feature is free. No ads, purchases or subscriptions.
+
+Bowerbird works best on a device that supports Apple Intelligence, with it turned on. Without it, saving, reading text, reminders and search still work, but descriptions and written answers don't appear.
+
+## What's New (version 1.0.0)
+
+First release.
+
+## App Privacy (privacy "nutrition label")
+
+**Data Not Collected.** Answer "No, we do not collect data from this app".
+
+Reasoning, if asked:
+- The developer has no server, account system, analytics or advertising SDKs. `PrivacyInfo.xcprivacy` declares no tracking and no collected data types.
+- Saved items, text read from them, reminders and the profile name/photo stay on the device, and with iCloud sync on, in the user's private CloudKit database and iCloud key-value store. Apple's guidance treats data the developer cannot access (private CloudKit database) as not collected.
+- Apple Intelligence runs on device (Foundation Models); no Private Cloud Compute or third-party AI.
+- Link previews (LinkPresentation) request the saved URL directly from that site; nothing is sent to the developer.
+
+Export compliance: `ITSAppUsesNonExemptEncryption = NO` is set in the Info.plist (only Apple's standard encryption).
+
+## App Review Information
+
+**Sign-in required:** No. Bowerbird has no accounts.
+
+**Contact:** Sagar Khan, bowerbird@hexobyte.com (add a phone number in App Store Connect).
+
+### Notes [4000]
+
+Thank you for reviewing Bowerbird.
+
+WHAT IT DOES
+Bowerbird is a personal vault for one person. Users save photos, documents, links, notes and files (from the share sheet or the + button), and the app reads them on device: text with Vision, link titles with LinkPresentation, dates with NSDataDetector, and on devices with Apple Intelligence a title, description and collection with the Foundation Models framework. Users find things again by asking in plain language (the Ask tab), which shows the saved items it used.
+
+HOW TO TEST
+1. Open Bowerbird, enter any name on the welcome screen (or skip), and allow notifications if you like.
+2. Tap + and choose Note, Paste or Link (for example https://www.apple.com), or share a photo or PDF from Photos or Files with "Bowerbird".
+3. New saves appear in the Inbox. Open one to see the text read from it, the suggested title and collection, and any dates found (for example "Return by" on a receipt). Tap Keep.
+4. In Ask, type a question about what you saved, for example "apple website" or the name of a note.
+5. Settings > Privacy: "Lock with Face ID" and "Hide IDs and documents".
+
+APPLE INTELLIGENCE
+Titles, descriptions and written answers need a device with Apple Intelligence turned on. On other devices every screen still works: saving, text reading, reminders and keyword search, without the written descriptions and answers.
+
+BACKGROUND MODES
+- remote-notification: used only by SwiftData with CloudKit to keep the user's own devices in sync.
+
+DATA AND PRIVACY
+No data is collected by the developer. The vault is stored on the device and, if the user is signed in to iCloud and has not turned on "Keep on this device only", in the user's private CloudKit database. There's no account, server, analytics or advertising. All AI runs on device.
+
+PERMISSIONS
+- Camera: only when the user chooses Scan Document or Take Photo.
+- Face ID: only when the user turns on the app lock or hidden items.
+- Notifications: local reminders the user confirms for dates found in saves.
+
+EXTENSIONS
+- "Bowerbird" share extension: copies what the user shares into the app group, shows a preview and a collection picker.
+- "Save to Bowerbird" action: saves in one tap without the sheet.
+
+## Screenshots
+
+Style: flat Bower teal background, serif headline (New York) with one italic phrase, framed app screen running off the bottom edge; a sand-colored "Private by construction" card closes each set. Raw captures are in `Docs/review/screenshots/`, framed store images in `Docs/review/store/`, made with `python3 Tools/store-screenshots/render.py`. Captures use the built-in sample vault (Debug build launched with `-sampleVault -profileName Maya`), light mode, status bar at 9:41.
+
+| App Store Connect slot | Files | Simulator | Size |
+|---|---|---|---|
+| iPhone 6.3" (iPhone with Dynamic Island, medium display) | `store/iphone/01-06` | iPhone 18 Pro | 1206 x 2622 |
+| iPad 13" | `store/ipad/01-05` | iPad Pro 13-inch (M5) | 2064 x 2752 |
+| iPhone Duo | `store/duo/01-03` inner screen, `04-07` outer screen | iPhone Duo (`--display=3` inner, `--display=1` outer) | 2853 x 2007 and 1398 x 2034 |
+
+Headlines: "Everything worth keeping, one question away", "Just ask", "It reads what you save", "Never miss a return date", "Sorted for you", "Folded or open", "Private by construction".
+
+## CloudKit
+
+Before the first App Store or TestFlight build is used with real data, deploy the development schema of `iCloud.com.cytrix.bowerbird` to Production in the CloudKit Console (Schema > Deploy Schema Changes).

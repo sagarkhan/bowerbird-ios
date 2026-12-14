@@ -1,0 +1,121 @@
+:root {
+  color-scheme: light dark;
+  --ground: #F4F2EE;
+  --card: #FFFFFF;
+  --ink: #1A1917;
+  --muted: #4A505A;
+  --hairline: #D5D9DE;
+  --accent: #0E6B5C;
+  --link: #0E6B5C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #121110;
+    --card: #1C1B19;
+    --ink: #F2EFEA;
+    --muted: #B4B0A8;
+    --hairline: #2A3038;
+    --accent: #45C2A8;
+    --link: #45C2A8;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+header, main, footer {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 28px;
+  padding-bottom: 8px;
+}
+
+header img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+header a.brand {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+nav {
+  margin-left: auto;
+  display: flex;
+  gap: 18px;
+  font-size: 15px;
+}
+
+nav a { color: var(--muted); text-decoration: none; }
+nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  margin: 24px 0 6px;
+  letter-spacing: -0.01em;
+}
+
+.lede { color: var(--muted); margin: 0 0 24px; }
+
+section {
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 6px 22px 10px;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 18px 0 6px;
+}
+
+h3 {
+  font-size: 17px;
+  margin: 18px 0 4px;
+}
+
+p, ul, ol { margin: 0 0 12px; }
+li { margin-bottom: 6px; }
+
+a { color: var(--link); }
+
+.summary li::marker { color: var(--accent); }
+
+.contact {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+footer {
+  color: var(--muted);
+  font-size: 14px;
+  padding-top: 8px;
+  padding-bottom: 40px;
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 28px; }
+  section { padding: 4px 16px 8px; }
+  nav { gap: 12px; }
+}
