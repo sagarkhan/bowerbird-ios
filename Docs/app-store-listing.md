@@ -14,7 +14,7 @@ Apple's limits (shown in brackets).
 | Price | Free, all regions except China mainland (the app uses on-device generative AI, which needs a separate China filing) |
 | Bundle ID | com.cytrix.bowerbird |
 | SKU | bowerbird-ios |
-| Platforms | iOS (iPhone and iPad). The native Mac app shares the bundle ID; add macOS to the same record later for a universal purchase. |
+| Platforms | iOS (iPhone and iPad) and a native Mac app on the same record (universal purchase). Minimum iOS 26.0 and macOS 26.0, the first versions with the on-device Apple Intelligence model; the app also checks at launch that Apple Intelligence is available. |
 | App Store Connect | Apple ID 6847002038, created 2026-12-14. iOS: build 1.0.0 (4) attached to the version, in TestFlight group "Internal" with automatic distribution. macOS (added 2026-12-14): build 1.0.0 (4) attached to macOS version 1.0.0. |
 | Age rating | Answer "None" / "No" to every content question. No unrestricted web access (link previews only fetch the title and image of a link the user saved), no user-generated content shared with others, no messaging, no ads. Expected result: 4+ |
 | Copyright | 2026 Sagar Khan |

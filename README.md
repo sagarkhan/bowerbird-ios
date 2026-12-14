@@ -8,7 +8,7 @@ there is no Bowerbird server. Free, with no ads, purchases or subscriptions.
 ## Requirements
 
 - Xcode 26 or later (the project uses Xcode 16+ synchronized folders)
-- iOS 18.0 or later to build and launch
+- iOS 26.0 or macOS 26.0 or later to build and launch
 - **A device that supports Apple Intelligence, with it turned on.** Bowerbird
   is only supported on these devices. Titles, summaries, share descriptions,
   answers in Ask and emoji avatars all come from the on-device model.
