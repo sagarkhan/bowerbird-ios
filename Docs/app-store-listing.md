@@ -15,7 +15,7 @@ Apple's limits (shown in brackets).
 | Bundle ID | com.cytrix.bowerbird |
 | SKU | bowerbird-ios |
 | Platforms | iOS (iPhone and iPad). The native Mac app shares the bundle ID; add macOS to the same record later for a universal purchase. |
-| App Store Connect | Apple ID 6847002038, created 2026-12-14. Build 1.0.0 (1) in TestFlight, internal group "Internal" with automatic distribution. |
+| App Store Connect | Apple ID 6847002038, created 2026-12-14. Build 1.0.0 (2) in TestFlight and attached to the version, internal group "Internal" with automatic distribution. |
 | Age rating | Answer "None" / "No" to every content question. No unrestricted web access (link previews only fetch the title and image of a link the user saved), no user-generated content shared with others, no messaging, no ads. Expected result: 4+ |
 | Copyright | 2026 Sagar Khan |
 | Privacy Policy URL | https://www.hexobyte.com/bowerbird/privacy.html |
