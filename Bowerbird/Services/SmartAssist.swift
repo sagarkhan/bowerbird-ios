@@ -42,22 +42,31 @@ enum SmartAssist {
         return nil
     }
 
-    struct WrittenAnswer {
-        var text: String
-        /// False when the sources don't answer the question.
-        var found: Bool
-        /// 1-based numbers of the sources the answer used.
-        var sources: [Int]
-    }
-
-    /// One or two sentences answering the question from the sources only.
-    static func answer(question: String, sources: [String]) async -> WrittenAnswer? {
+    /// The answer as the model writes it: each value is the whole answer so
+    /// far. `found` is nil until the model has decided it. Ends early, with
+    /// no error, if the model can't answer.
+    static func streamAnswer(question: String, sources: [String]) -> AsyncStream<PartialAnswer> {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, *) {
-            return await ModelBridge.answer(question: question, sources: sources)
+            return ModelBridge.streamAnswer(question: question, sources: sources)
         }
         #endif
-        return nil
+        return AsyncStream { $0.finish() }
+    }
+
+    /// Loads the model ahead of a question, so the first answer starts sooner.
+    static func prewarmAnswers() {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            ModelBridge.prewarmAnswers()
+        }
+        #endif
+    }
+
+    struct PartialAnswer: Sendable {
+        var found: Bool?
+        var text: String
+        var sources: [Int]
     }
 }
 
@@ -78,7 +87,7 @@ struct GeneratedInsight {
 struct GeneratedAnswer {
     @Guide(description: "True only if the sources clearly answer the question")
     var found: Bool
-    @Guide(description: "One or two short sentences answering the question, copying names, dates, amounts and codes exactly from the sources")
+    @Guide(description: "One plain, complete sentence that answers only what was asked, copying names, dates, amounts and codes exactly from the sources")
     var answer: String
     @Guide(description: "Numbers of the sources the answer comes from, such as [1]")
     var sources: [Int]
@@ -121,22 +130,50 @@ private enum ModelBridge {
         return SmartAssist.Insight(title: value.title, summary: value.summary, tags: value.tags)
     }
 
-    static func answer(question: String, sources: [String]) async -> SmartAssist.WrittenAnswer? {
-        guard SystemLanguageModel.default.isAvailable, !sources.isEmpty else { return nil }
-        let session = LanguageModelSession(instructions: """
-            Answer the person's question about their own saved items, using only the numbered sources. \
-            Copy names, dates, amounts, codes and places exactly as written. Never guess or add facts. \
-            "Saved on" is when they saved it, not a date from the item. \
-            If the sources don't clearly answer the question, set found to false.
-            """)
+    private static let answerInstructions = """
+        Answer the person's question about their own saved items, using only the numbered sources. \
+        Reply with one plain, complete sentence that answers only what was asked, such as \
+        "The spare key is in the kitchen drawer." or "The jacket cost 85.00." \
+        Leave out every other detail (the shop, card numbers, the item's kind or collection, \
+        when it was saved) unless the question asks for it. \
+        Copy names, dates, amounts, codes and places exactly as written. Never guess or add facts. \
+        "Saved on" is when they saved it, not a date from the item. \
+        If the sources don't clearly answer the question, set found to false.
+        """
+
+    private static func answerPrompt(question: String, sources: [String]) -> String {
         let numbered = sources.enumerated().map { "[\($0.offset + 1)] \($0.element)" }.joined(separator: "\n\n")
-        let prompt = "Question: \(question)\n\nSources:\n\(numbered)"
-        guard let response = try? await session.respond(to: prompt, generating: GeneratedAnswer.self,
-                                                        options: GenerationOptions(sampling: .greedy)) else { return nil }
-        let value = response.content
-        let text = value.answer.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return nil }
-        return SmartAssist.WrittenAnswer(text: text, found: value.found, sources: value.sources)
+        return "Question: \(question)\n\nSources:\n\(numbered)"
+    }
+
+    static func prewarmAnswers() {
+        guard SystemLanguageModel.default.isAvailable else { return }
+        LanguageModelSession(instructions: answerInstructions).prewarm()
+    }
+
+    static func streamAnswer(question: String, sources: [String]) -> AsyncStream<SmartAssist.PartialAnswer> {
+        AsyncStream { continuation in
+            let task = Task {
+                defer { continuation.finish() }
+                guard SystemLanguageModel.default.isAvailable, !sources.isEmpty else { return }
+                let session = LanguageModelSession(instructions: answerInstructions)
+                let stream = session.streamResponse(to: answerPrompt(question: question, sources: sources),
+                                                    generating: GeneratedAnswer.self,
+                                                    options: GenerationOptions(sampling: .greedy))
+                do {
+                    for try await snapshot in stream {
+                        let partial = snapshot.content
+                        continuation.yield(SmartAssist.PartialAnswer(
+                            found: partial.found,
+                            text: (partial.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines),
+                            sources: partial.sources ?? []))
+                    }
+                } catch {
+                    // Guardrails, context size, cancellation: no answer.
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
     }
 }
 #endif

@@ -3,8 +3,9 @@ import SwiftUI
 
 /// Ask in plain language. Shows the matching items with the text that
 /// matched, found on this device. Waits for a pause in typing before
-/// searching, so the field stays quick. Results can be selected and shared
-/// together.
+/// searching, so the field stays quick. On Search (or a suggestion), Apple
+/// Intelligence also writes a short answer above the matches, citing the
+/// items it used. Results can be selected and shared together.
 struct AskView: View {
     @Environment(Router.self) private var router
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -21,6 +22,13 @@ struct AskView: View {
     /// Choosing results to share.
     @State private var selecting = false
     @State private var selected = Set<PersistentIdentifier>()
+    /// The written answer, filled in as the model writes it.
+    @State private var answer: AskEngine.Answer?
+    /// Waiting for the first words of an answer.
+    @State private var answering = false
+    /// The question the answer (or the wait for one) belongs to.
+    @State private var answeredFor = ""
+    @State private var answerTask: Task<Void, Never>?
 
     /// Questions about things actually saved here.
     private var examples: [String] { AskSuggestions.questions(from: items) }
@@ -41,6 +49,9 @@ struct AskView: View {
                         }
                     }
                 } else {
+                    if !selecting, answeredFor == query, answering || answer != nil {
+                        answerSection
+                    }
                     let current = matches.filter { !$0.item.isArchived }
                     let archived = matches.filter(\.item.isArchived)
                     if !current.isEmpty || (archived.isEmpty && searchedFor == query) {
@@ -87,6 +98,8 @@ struct AskView: View {
                 if new.isEmpty && old.count > 1 { searching = false }
             }
             .task(id: query) {
+                // A new question: the old answer no longer fits.
+                if answeredFor != query { clearAnswer() }
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
                     matches = []
                     searchedFor = ""
@@ -96,7 +109,10 @@ struct AskView: View {
                 do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
                 await runSearch(query)
             }
-            .onAppear(perform: takeRoutedQuery)
+            .onAppear {
+                SmartAssist.prewarmAnswers()
+                takeRoutedQuery()
+            }
             .onChange(of: router.askQuery) { _, _ in takeRoutedQuery() }
             .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
         }
@@ -150,11 +166,103 @@ struct AskView: View {
         submit()
     }
 
-    /// Return or a suggestion: search now, without waiting for the pause.
+    /// Return or a suggestion: search now, without waiting for the pause,
+    /// then write an answer from the best matches.
     private func submit() {
-        guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let question = query
+        guard !question.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         hideKeyboard()
-        Task { await runSearch(query) }
+        clearAnswer()
+        answeredFor = question
+        answering = true
+        answerTask = Task {
+            await runSearch(question)
+            guard !Task.isCancelled, question == query else { return }
+            let result = await AskEngine.answer(question, matches: matches) { partial in
+                guard question == query else { return }
+                answering = false
+                answer = partial
+            }
+            guard !Task.isCancelled, question == query else { return }
+            answer = result
+            answering = false
+        }
+        // No first words after a while: show the matches alone.
+        Task {
+            try? await Task.sleep(for: .seconds(10))
+            guard answeredFor == question, answering, answer == nil else { return }
+            answerTask?.cancel()
+            answering = false
+        }
+    }
+
+    private func clearAnswer() {
+        answerTask?.cancel()
+        answerTask = nil
+        answer = nil
+        answering = false
+        answeredFor = ""
+    }
+
+    /// The written answer and the items it came from, above the matches.
+    @ViewBuilder
+    private var answerSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    HStack(spacing: 6) {
+                        Image(systemName: "sparkles").accessibilityHidden(true)
+                        Text("Answer")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.aiMark)
+                    Spacer()
+                    OnDeviceBadge()
+                }
+                if let answer {
+                    Text(answer.text)
+                        .font(.body)
+                        .foregroundStyle(Palette.text)
+                        .textSelection(.enabled)
+                        .contentTransition(.opacity)
+                        .animation(.easeOut(duration: 0.15), value: answer.text)
+                } else {
+                    HStack(spacing: 8) {
+                        ProgressView().tint(Palette.ai)
+                        Text("Reading your saves")
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.vertical, 4)
+            .listRowBackground(Palette.aiSoft)
+            if let answer {
+                ForEach(Array(answer.sources.enumerated()), id: \.offset) { index, source in
+                    NavigationLink(value: source.item) {
+                        HStack(spacing: 10) {
+                            Text("\(index + 1)")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Palette.onTint)
+                                .frame(width: 20, height: 20)
+                                .background(Palette.ai, in: Circle())
+                                .accessibilityHidden(true)
+                            Text(source.item.displayTitle)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Palette.text)
+                            if source.item.isArchived {
+                                Text("Archived")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Palette.time)
+                            }
+                        }
+                    }
+                    .listRowBackground(Palette.aiSoft)
+                    .accessibilityLabel("Source \(index + 1): \(source.item.displayTitle)")
+                }
+            }
+        }
     }
 
     /// Shows results only if the question hasn't changed meanwhile.

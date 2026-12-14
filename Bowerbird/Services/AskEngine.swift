@@ -5,6 +5,8 @@ import SwiftData
 /// Finds items for a plain-language question, on this device. Keyword
 /// matching with light stemming and synonyms, plus a sentence-embedding boost
 /// for meaning. Scoring runs off the main thread so typing stays smooth.
+/// After a search, Apple Intelligence writes a short answer from the best
+/// matches.
 @MainActor
 enum AskEngine {
     struct Match: Identifiable {
@@ -30,6 +32,84 @@ enum AskEngine {
     }
 
     private static let scorer = SearchScorer()
+
+    /// A short answer to the question, with the matches it came from.
+    struct Answer {
+        var text: String
+        var sources: [Match]
+        /// True when Apple Intelligence wrote it, false for a date read off an item.
+        var written: Bool
+    }
+
+    /// Answers from the best matches only. `progress` gets the answer as it
+    /// is written. Nil when the matches don't answer the question, or when
+    /// the written answer has a number the sources don't.
+    static func answer(_ query: String, matches: [Match],
+                       progress: @MainActor (Answer) -> Void) async -> Answer? {
+        guard let top = matches.first else { return nil }
+        // Only sources close to the best one: weak matches lead the model astray.
+        var sources = Array(matches.prefix(3).filter { $0.score >= top.score * 0.6 })
+        if sources.count > 1, top.score >= sources[1].score * 2 { sources = [top] }
+
+        // "When…" about an item with a known date: answer from the date itself.
+        if let direct = dateAnswer(query, top: top) {
+            return Answer(text: direct, sources: [top], written: false)
+        }
+
+        let texts = sources.map(sourceText)
+        func cited(_ numbers: [Int]) -> [Match] {
+            let picked = numbers.compactMap { $0 >= 1 && $0 <= sources.count ? sources[$0 - 1] : nil }
+            return picked.isEmpty ? sources : picked
+        }
+        var last: SmartAssist.PartialAnswer?
+        for await partial in SmartAssist.streamAnswer(question: query, sources: texts) {
+            if Task.isCancelled { return nil }
+            if partial.found == false { return nil }
+            last = partial
+            if partial.found == true, !partial.text.isEmpty {
+                progress(Answer(text: partial.text, sources: cited(partial.sources), written: true))
+            }
+        }
+        guard !Task.isCancelled, let last, last.found == true, !last.text.isEmpty,
+              Grounding.numbersAppear(in: last.text, facts: texts.joined(separator: "\n") + query)
+        else { return nil }
+        return Answer(text: last.text, sources: cited(last.sources), written: true)
+    }
+
+    /// What the model reads about one item.
+    private static func sourceText(_ match: Match) -> String {
+        let item = match.item
+        var parts = ["Title: \(item.displayTitle)", "Kind: \(item.kind.label)",
+                     "Saved on: \(item.createdAt.formatted(date: .abbreviated, time: .omitted))"]
+        if let collection = item.collection?.name { parts.append("Collection: \(collection)") }
+        if !item.siteName.isEmpty { parts.append("From: \(item.siteName)") }
+        if !item.summary.isEmpty { parts.append("Summary: \(item.summary)") }
+        if !item.note.isEmpty { parts.append("Note: \(item.note.prefix(600))") }
+        if !item.extractedText.isEmpty, !item.isSensitive { parts.append("Text: \(item.extractedText.prefix(1200))") }
+        for reminder in item.activeReminders + item.suggestedReminders {
+            parts.append("\(reminder.eventLabel): \((reminder.eventDate ?? reminder.dueDate).formatted(date: .abbreviated, time: .omitted))")
+        }
+        return parts.joined(separator: "\n")
+    }
+
+    /// "When does the warranty end?" with a date the reader found on the item.
+    private static func dateAnswer(_ query: String, top: Match) -> String? {
+        let q = query.lowercased()
+        guard q.hasPrefix("when") || q.contains("what date") || q.contains("how long") else { return nil }
+        let reminders = top.item.activeReminders + top.item.suggestedReminders
+        let asked = Set(SearchText.queryWords(query))
+        // Prefer the date whose label fits the question ("return" for "Return by").
+        let reminder = reminders.first { reminder in
+            SearchText.words(in: reminder.eventLabel.lowercased()).contains { asked.contains(SearchText.stem(String($0))) }
+        } ?? (reminders.count == 1 ? reminders.first : nil)
+        guard let reminder else { return nil }
+        let date = reminder.eventDate ?? reminder.dueDate
+        let when = date.formatted(.dateTime.weekday(.abbreviated).day().month(.wide).year())
+        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now),
+                                                   to: Calendar.current.startOfDay(for: date)).day ?? 0
+        let relative = days == 0 ? "today" : days == 1 ? "tomorrow" : days > 1 ? "in \(days) days" : "\(-days) days ago"
+        return "\(top.item.displayTitle): \(reminder.eventLabel.lowercased()) \(when), \(relative)."
+    }
 }
 
 /// What search reads from an item, copied so it can leave the main thread.
