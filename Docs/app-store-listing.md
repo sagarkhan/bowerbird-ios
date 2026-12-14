@@ -15,7 +15,7 @@ Apple's limits (shown in brackets).
 | Bundle ID | com.cytrix.bowerbird |
 | SKU | bowerbird-ios |
 | Platforms | iOS (iPhone and iPad). The native Mac app shares the bundle ID; add macOS to the same record later for a universal purchase. |
-| App Store Connect | Apple ID 6847002038, created 2026-12-14. Build 1.0.0 (2) in TestFlight and attached to the version, internal group "Internal" with automatic distribution. |
+| App Store Connect | Apple ID 6847002038, created 2026-12-14. iOS: build 1.0.0 (2) attached to the version, in TestFlight group "Internal" with automatic distribution. macOS (added 2026-12-14): build 1.0.0 (2) attached to macOS version 1.0.0. |
 | Age rating | Answer "None" / "No" to every content question. No unrestricted web access (link previews only fetch the title and image of a link the user saved), no user-generated content shared with others, no messaging, no ads. Expected result: 4+ |
 | Copyright | 2026 Sagar Khan |
 | Privacy Policy URL | https://www.hexobyte.com/bowerbird/privacy.html |
@@ -130,6 +130,90 @@ EXTENSIONS
 - "Bowerbird" share extension: copies what the user shares into the app group, shows a preview and a collection picker.
 - "Save to Bowerbird" action: saves in one tap without the sheet.
 
+## macOS version
+
+The same app record carries a native Mac app (universal purchase, same bundle ID). macOS version 1.0.0 has its own description, screenshots, What's New, review notes and build; name, subtitle, category, privacy answers, price and age rating are shared with iOS. Promotional text, keywords, URLs, copyright and the review contact are the same as iOS.
+
+### Mac description [4000]
+
+Bowerbird is a private vault for the things you keep. Save documents, screenshots, links and notes without filing them, then find them by asking in plain language.
+
+SOUND FAMILIAR?
+• You message yourself in a chat app so you won't forget a code, an address or an idea, then scroll for ages to find it again.
+• You save a reel or a video to watch later, and later it's nowhere to be found.
+• You take a screenshot of a receipt, a ticket or an error message, and it sinks into your Desktop.
+• A recipe lives in one app, a link in another and a note in a third.
+Bowerbird is one place for all of it. Save it in a moment, and ask for it when you need it.
+
+SAVE FROM ANYWHERE
+• Quick save from the menu bar or with ⌥⌘V in any app: whatever is on the clipboard, a new screenshot, a file or a quick note, straight to your Inbox.
+• Drop files, PDFs, images or links anywhere in the window, several at once.
+• New Note, New Link and Choose Files are in the File menu, with keyboard shortcuts.
+• No folders to choose. New saves land in your Inbox, ready to check when you have a moment.
+
+IT READS WHAT YOU SAVE
+• Text in images and PDFs is read on your Mac, so a screenshot of a receipt is as searchable as a note.
+• Links get their title and preview.
+• Apple Intelligence suggests a clear title, a short description and the collection that fits. You confirm; nothing is set without you.
+
+JUST ASK
+• "When does my passport expire?" "What's the cabin Wi-Fi?" "When do I return the headphones?"
+• Ask from the toolbar, and see the matching saves with the text read from them.
+• The inspector shows any save at a glance: its reminder, its collection and the text found in it.
+• Saves also show up in Spotlight.
+
+NEVER MISS A DATE
+• Return windows, warranty ends, renewals and expiry dates found in your saves become suggested reminders.
+• Confirm the ones you want and get a notification before the day.
+
+PRIVATE BY CONSTRUCTION
+• Everything is read on your Mac. There is no Bowerbird server and no cloud AI.
+• Lock the app with Touch ID, and hide IDs and documents so they need Touch ID to open. Hidden items never show in Spotlight.
+• Sync with your iPhone and iPad through your own iCloud, or keep your vault on this Mac only.
+• No account, no ads, no tracking.
+
+ONE PURCHASE, EVERY DEVICE
+Bowerbird is free on Mac, iPhone and iPad. No ads, purchases or subscriptions.
+
+Bowerbird works best on a Mac that supports Apple Intelligence, with it turned on. Without it, saving, reading text, reminders and search still work, but descriptions don't appear.
+
+### Mac What's New
+
+First release.
+
+### Mac review notes [4000]
+
+Thank you for reviewing Bowerbird for Mac.
+
+WHAT IT DOES
+Bowerbird is a personal vault for one person. Users save files, images, PDFs, links and notes, and the app reads them on device: text with Vision, link titles with LinkPresentation, dates with NSDataDetector, and on Macs with Apple Intelligence a title, description and collection with the Foundation Models framework. Users find things again by asking in plain language from the toolbar search field.
+
+HOW TO TEST
+1. Open Bowerbird. Enter any name on the welcome screen (or skip), and allow notifications if you like.
+2. Use the + button in the toolbar (or File > New Note, New Link, Choose Files) to save something, or drag a file or image into the window.
+3. Press Option-Command-V in any app, or use the tray icon in the menu bar, to open Quick save: save the clipboard, take a screenshot, choose a file or type a note.
+4. New saves appear in Inbox. Select one to see the text read from it, the suggested title and collection, and any dates found. Click Keep.
+5. Type a question in the "Ask your vault" field, for example the name of a note.
+6. Bowerbird > Settings > Privacy: "Lock with Touch ID" and hiding IDs and documents.
+
+APPLE INTELLIGENCE
+Titles and descriptions need a Mac with Apple Intelligence turned on. On other Macs every screen still works: saving, text reading, reminders and keyword search.
+
+GLOBAL SHORTCUT
+Option-Command-V is registered with RegisterEventHotKey only to open Bowerbird's own Quick save window. The app does not monitor keystrokes and needs no Accessibility or Input Monitoring permission.
+
+BACKGROUND MODES AND SYNC
+SwiftData with CloudKit keeps the user's own devices in sync through their private iCloud database (remote notifications are used only for that).
+
+DATA AND PRIVACY
+No data is collected by the developer. The vault is stored on the Mac and, if the user is signed in to iCloud and has not turned on "Keep on this Mac only", in the user's private CloudKit database. There's no account, server, analytics or advertising. All AI runs on device.
+
+PERMISSIONS
+- Files: only files the user chooses or drops into the window (App Sandbox, user-selected read-write).
+- Screen recording: only when the user clicks Screenshot in Quick save, which uses the system screenshot tool.
+- Touch ID: only when the user turns on the app lock or hidden items.
+- Notifications: local reminders the user confirms for dates found in saves.
+
 ## Screenshots
 
 Style: flat Bower teal background, serif headline (New York) with one italic phrase, framed app screen running off the bottom edge; a sand-colored "Private by construction" card closes each set. Raw captures are in `Docs/review/screenshots/`, framed store images in `Docs/review/store/`, made with `python3 Tools/store-screenshots/render.py`. Captures use the built-in sample vault (Debug build launched with `-sampleVault -profileName Maya`), light mode, status bar at 9:41.
@@ -139,6 +223,9 @@ Style: flat Bower teal background, serif headline (New York) with one italic phr
 | iPhone 6.3" (iPhone with Dynamic Island, medium display) | `store/iphone/01-06` | iPhone 18 Pro | 1206 x 2622 |
 | iPad 13" | `store/ipad/01-05` | iPad Pro 13-inch (M5) | 2064 x 2752 |
 | iPhone Duo | `store/duo/01-03` inner screen, `04-07` outer screen | iPhone Duo (`--display=3` inner, `--display=1` outer) | 2853 x 2007 and 1398 x 2034 |
+| Mac | `store/mac/01-05` | Mac Debug build, see below | 1440 x 900 |
+
+Mac captures: the sandboxed Debug app can't read a hooks folder outside its container, so a copy of the Debug build is re-signed ad hoc without entitlements (sample vault only, no iCloud) and started with `open -n --env BOWERBIRD_DEBUG_HOOKS=<folder> Bowerbird.app --args -sampleVault -profileName Maya -hasSeenWelcome YES`, then `open Bowerbird.app` again to bring up the main window. Each screen is set with a hooks command (`section:`, `query:`, `quicksave`) and captured with `screencapture -x -o -l<window id>`, which keeps the glass sidebar that the hooks' own `shot:` flattens. The window is 1180 x 760 at 1x and sits pixel for pixel on the 1440 x 900 canvas. The Mac Reminders screen is left out: its list header draws a white band (a layout bug to fix).
 
 Headlines: "Everything worth keeping, one question away", "Just ask", "It reads what you save", "Never miss a return date", "Sorted for you", "Folded or open", "Private by construction".
 

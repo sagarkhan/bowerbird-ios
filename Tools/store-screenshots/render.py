@@ -11,6 +11,7 @@ is the system serif (New York) and SF Pro.
 """
 import html
 import pathlib
+import struct
 import subprocess
 import tempfile
 
@@ -31,6 +32,7 @@ SIZES = {
     "ipad": (2064, 2752),     # 13" iPad, iPad Pro 13-inch (M5) simulator
     "inner": (2853, 2007),    # iPhone Duo inner screen
     "outer": (1398, 2034),    # iPhone Duo outer screen
+    "mac": (1440, 900),       # Mac, window captures at 1x shown pixel for pixel
 }
 
 # (device, output name, raw capture or None for a text-only card, headline, line under it).
@@ -56,6 +58,14 @@ SHOTS = [
     ("outer", "05-outer-ask", "duo/outer-2-ask.png", "Just *ask*", "Find any save in plain words."),
     ("outer", "06-outer-reminders", "duo/outer-3-reminders.png", "Never miss a\n*return date*", "Dates in your saves become reminders."),
     ("outer", "07-private", None, "Private by\n*construction*", ""),
+
+    # Mac: window captures from `screencapture -o -l<window>` (Debug build,
+    # sample vault). A second capture after "+" is floated over the first.
+    ("mac", "01-home", "mac/1-home.png", "Everything worth keeping, *one question away*", "Save in a click. No folders, no filing."),
+    ("mac", "02-ask", "mac/2-ask.png", "Just *ask*", "Find any save in plain words, and see the text read from it."),
+    ("mac", "03-library", "mac/3-library.png", "Sorted *for you*", "Suggested collections, never required."),
+    ("mac", "04-quicksave", "mac/4-home-behind-quicksave.png+mac/4-quicksave.png", "Save from *anywhere*", "Quick save from the menu bar or \u2325\u2318V: the clipboard, a screenshot, a file."),
+    ("mac", "05-private", None, "Private by *construction*", ""),
 ]
 
 PRIVATE_POINTS = [
@@ -65,6 +75,8 @@ PRIVATE_POINTS = [
     "Face ID for IDs and documents",
     "Free. No ads, no tracking",
 ]
+
+MAC_PRIVATE_POINTS = [p.replace("Face ID", "Touch ID") for p in PRIVATE_POINTS]
 
 PAGE = """<!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
@@ -85,6 +97,7 @@ PAGE = """<!DOCTYPE html>
   .device {{ position: absolute; left: {dev_left}px; top: {dev_top}px; padding: {bezel}px; background: #0B0D0C;
              border-radius: {outer_radius}px; box-shadow: 0 {shadow}px {shadow2}px rgba(0, 0, 0, 0.30); }}
   .device img {{ display: block; width: {shot_w}px; height: {shot_h}px; border-radius: {inner_radius}px; }}
+  .window {{ position: absolute; display: block; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.35)); }}
 </style></head><body>
   <div class="text">{icon_html}<h1>{headline}</h1>{sub_html}{list_html}</div>
   {device_html}{mark_html}
@@ -99,6 +112,8 @@ def layout(kind, w, h, raw_w, raw_h):
         L = dict(pad=110, top=170, head=128, sub=48, gap=30, shot_w=1000, bezel=26, inner_radius=96)
     elif kind == "ipad":
         L = dict(pad=150, top=190, head=136, sub=54, gap=34, shot_w=1640, bezel=30, inner_radius=60)
+    elif kind == "mac":
+        L = dict(pad=130, top=70, head=60, sub=24, gap=14, shot_w=raw_w, bezel=0, inner_radius=0)
     else:  # inner, landscape
         L = dict(pad=170, top=150, head=118, sub=50, gap=26, shot_w=2280, bezel=32, inner_radius=70)
     L["shot_h"] = round(L["shot_w"] * raw_h / raw_w)
@@ -106,6 +121,27 @@ def layout(kind, w, h, raw_w, raw_h):
     L.update(li=round(L["sub"] * 1.25), li_pad=round(L["sub"] * 0.62), list_gap=L["head"] // 2, rule=3,
              mark=round(L["sub"] * 1.1), shadow=40, shadow2=100)
     return L
+
+
+def png_size(path):
+    """Pixel width and height from a PNG header."""
+    with open(path, "rb") as f:
+        return struct.unpack(">II", f.read(24)[16:24])
+
+
+def mac_html(raw, L, w):
+    """The main window centred under the text, running off the bottom edge,
+    with an optional second window floated over its lower right."""
+    main_raw, *extra = raw.split("+")
+    mw, mh = png_size(RAW / main_raw)
+    left = (w - mw) // 2
+    parts = [f'<img class="window" style="left:{left}px; top:{L["dev_top"]}px; width:{mw}px; height:{mh}px" '
+             f'src="{(RAW / main_raw).as_uri()}">']
+    for e in extra:
+        ew, eh = png_size(RAW / e)
+        parts.append(f'<img class="window" style="left:{left + mw - ew - 150}px; top:{L["dev_top"] + 260}px; '
+                     f'width:{ew}px; height:{eh}px" src="{(RAW / e).as_uri()}">')
+    return "".join(parts)
 
 
 def headline_html(text):
@@ -121,20 +157,26 @@ def main():
             w, h = SIZES[kind]
             out_dir = OUT / ("duo" if kind in ("inner", "outer") else kind)
             out_dir.mkdir(parents=True, exist_ok=True)
-            raw_w, raw_h = SIZES[kind]
+            raw_w, raw_h = png_size(RAW / raw.split("+")[0]) if kind == "mac" and raw else SIZES[kind]
             L = layout(kind, w, h, raw_w, raw_h)
             lines = headline.count("\n") + 1
             text_bottom = L["top"] + lines * L["head"] * 1.04 + (L["gap"] + L["sub"] * 1.3 if sub else 0)
             L["dev_top"] = round(text_bottom + L["head"] * 0.62)
             L["outer_radius"] = L["inner_radius"] + L["bezel"]
-            if raw:
+            if raw and kind == "mac":
+                device_html = mac_html(raw, L, w)
+                list_html, mark_html, bg, ink = "", "", TEAL, CREAM
+            elif raw:
                 device_html = f'<div class="device"><img src="{(RAW / raw).as_uri()}"></div>'
                 list_html, mark_html, bg, ink = "", "", TEAL, CREAM
             else:
                 device_html = ""
                 L.update(head=round(L["head"] * 1.35), li=round(L["sub"] * 1.45), li_pad=round(L["sub"] * 0.85),
                          top=round(h * 0.14), list_gap=round(L["head"] * 0.8))
-                list_html = "<ul>" + "".join(f"<li>{p}</li>" for p in PRIVATE_POINTS) + "</ul>"
+                if kind == "mac":  # landscape and short: tighter, so the list clears the mark
+                    L.update(head=72, li=30, li_pad=14, top=80, list_gap=44)
+                points = MAC_PRIVATE_POINTS if kind == "mac" else PRIVATE_POINTS
+                list_html = "<ul>" + "".join(f"<li>{p}</li>" for p in points) + "</ul>"
                 mark_html = '<div class="mark">Bowerbird</div>'
                 bg, ink = SAND, INK
             icon = L["head"] * 1.5
