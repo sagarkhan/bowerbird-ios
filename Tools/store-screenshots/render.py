@@ -43,7 +43,8 @@ SHOTS = [
     ("iphone", "03-read", "iphone/3-read.png", "It reads what\nyou *save*", "Text in photos and PDFs, read on this device."),
     ("iphone", "04-reminders", "iphone/4-reminders.png", "Never miss a\n*return date*", "Dates in your saves become reminders."),
     ("iphone", "05-library", "iphone/5-library.png", "Sorted *for you*", "Suggested collections, never required."),
-    ("iphone", "06-private", None, "Private by\n*construction*", ""),
+    ("iphone", "06-share", "iphone/6-share-sheet.png+iphone/6-share-card.png", "Save from\n*any app*", "Share a photo, link or file to Bowerbird."),
+    ("iphone", "07-private", None, "Private by\n*construction*", ""),
 
     ("ipad", "01-home", "ipad/1-home.png", "Everything worth keeping,\n*one question away*", "Save in a tap. No folders, no filing."),
     ("ipad", "02-read", "ipad/3-read.png", "It reads what you *save*", "Text in photos and PDFs, read on this device."),
@@ -144,6 +145,21 @@ def mac_html(raw, L, w):
     return "".join(parts)
 
 
+def floated_html(raw, L, w):
+    """A phone or tablet screen with an optional sheet cropped from a second
+    capture floated over its lower part, as wide as the device."""
+    main_raw, *extra = raw.split("+")
+    parts = [f'<div class="device"><img src="{(RAW / main_raw).as_uri()}"></div>']
+    for e in extra:
+        ew, eh = png_size(RAW / e)
+        fw = L["shot_w"] + 2 * L["bezel"]
+        fh = round(fw * eh / ew)
+        top = L["dev_top"] + L["bezel"] + round(L["shot_h"] * 0.64)
+        parts.append(f'<img class="window" style="left:{(w - fw) // 2}px; top:{top}px; width:{fw}px; '
+                     f'height:{fh}px" src="{(RAW / e).as_uri()}">')
+    return "".join(parts)
+
+
 def headline_html(text):
     out = []
     for i, part in enumerate(html.escape(text).split("*")):
@@ -167,7 +183,7 @@ def main():
                 device_html = mac_html(raw, L, w)
                 list_html, mark_html, bg, ink = "", "", TEAL, CREAM
             elif raw:
-                device_html = f'<div class="device"><img src="{(RAW / raw).as_uri()}"></div>'
+                device_html = floated_html(raw, L, w)
                 list_html, mark_html, bg, ink = "", "", TEAL, CREAM
             else:
                 device_html = ""
