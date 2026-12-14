@@ -60,10 +60,10 @@ struct AskView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Palette.ground)
             .listEditing(selecting)
             .navigationTitle(selecting ? selectionTitle(selected) : "Ask")
             .readableWidth(titleScreen: true, forceInline: selecting)
+            .background(Palette.ground)
             .selectAndShare(matches.map(\.item), selecting: $selecting, selected: $selected, selectButton: true)
             .safeAreaInset(edge: .top, spacing: 0) {
                 if sizeClass == .compact { questionField }
