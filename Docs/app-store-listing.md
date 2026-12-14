@@ -34,6 +34,13 @@ vault,notes,receipts,documents,organizer,search,scan,warranty,passport,links,rem
 
 Bowerbird is a private vault for the things you keep. Save photos, documents, links and notes without filing them, then find them by asking in plain language.
 
+SOUND FAMILIAR?
+• You message yourself in a chat app so you won't forget a code, an address or an idea, then scroll for ages to find it again.
+• You save a reel or a video to watch later, and later it's nowhere to be found.
+• You screenshot a receipt, a ticket or where you parked, and it sinks among thousands of photos.
+• A recipe lives in one app, a link in another and a note in a third.
+Bowerbird is one place for all of it. Share it in a tap, and ask for it when you need it.
+
 SAVE IN A TAP
 • Share to Bowerbird from any app: links, text, photos, videos, audio, PDFs and any other file, several at once.
 • Or tap + to scan a document, take a photo, pick files, paste or write a quick note.

@@ -138,7 +138,9 @@ struct AskView: View {
         .background(Palette.card, in: Capsule())
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
-        .background(Palette.ground)
+        // Not into the safe area: a background there spreads up over the
+        // navigation bar and paints over the large title.
+        .background(Palette.ground, ignoresSafeAreaEdges: [])
     }
 
     private func takeRoutedQuery() {
