@@ -222,16 +222,16 @@ Style: flat Bower teal background, serif headline (New York) with one italic phr
 
 | App Store Connect slot | Files | Simulator | Size |
 |---|---|---|---|
-| iPhone 6.3" (iPhone with Dynamic Island, medium display) | `store/iphone/01-07` | iPhone 18 Pro | 1206 x 2622 |
-| iPad 13" | `store/ipad/01-05` | iPad Pro 13-inch (M5) | 2064 x 2752 |
-| iPhone Duo | `store/duo/01-03` inner screen, `04-07` outer screen | iPhone Duo (`--display=3` inner, `--display=1` outer) | 2853 x 2007 and 1398 x 2034 |
-| Mac | `store/mac/01-05` | Mac Debug build, see below | 1440 x 900 |
+| iPhone 6.3" (iPhone with Dynamic Island, medium display) | `store/iphone/01-08` | iPhone 18 Pro | 1206 x 2622 |
+| iPad 13" | `store/ipad/01-06` | iPad Pro 13-inch (M5) | 2064 x 2752 |
+| iPhone Duo | `store/duo/01-03` inner screen, `04-08` outer screen | iPhone Duo (`--display=3` inner, `--display=1` outer) | 2853 x 2007 and 1398 x 2034 |
+| Mac | `store/mac/01-06` | Mac Debug build, see below | 1440 x 900 |
 
 Mac captures: the sandboxed Debug app can't read a hooks folder outside its container, so a copy of the Debug build is re-signed ad hoc without entitlements (sample vault only, no iCloud) and started with `open -n --env BOWERBIRD_DEBUG_HOOKS=<folder> Bowerbird.app --args -sampleVault -profileName Maya -hasSeenWelcome YES`, then `open Bowerbird.app` again to bring up the main window. Each screen is set with a hooks command (`section:`, `query:`, `quicksave`) and captured with `screencapture -x -o -l<window id>`, which keeps the glass sidebar that the hooks' own `shot:` flattens. The window is 1180 x 760 at 1x and sits pixel for pixel on the 1440 x 900 canvas. The Mac Reminders screen is left out of the set; its white header band is fixed from build 3.
 
 Share shot (iPhone `06-share`): a receipt photo (`Oakline receipt.jpg`, drawn for the purpose) added with `xcrun simctl addmedia`, opened in Photos and shared. The frame shows the share sheet with Bowerbird in the app row; the "Save to Bowerbird" sheet is cropped from a second capture and floated over the lower part. In the simulator the drafted note only repeats the file name (Vision can't read the image there), so it was removed with Remove and the sheet shows its default line.
 
-Headlines: "Everything worth keeping, one question away", "Just ask", "It reads what you save", "Never miss a return date", "Sorted for you", "Save from any app", "Folded or open", "Private by construction".
+Headlines: "Everything worth keeping, one question away", "Just ask", "It reads what you save", "Never miss a return date", "Sorted for you", "Save from any app", "Folded or open", "On every device", "Private by construction". The "On every device" card is built from the Mac home, iPad library and iPhone Ask captures; the privacy card is always last.
 
 ## CloudKit
 

@@ -44,13 +44,15 @@ SHOTS = [
     ("iphone", "04-reminders", "iphone/4-reminders.png", "Never miss a\n*return date*", "Dates in your saves become reminders."),
     ("iphone", "05-library", "iphone/5-library.png", "Sorted *for you*", "Suggested collections, never required."),
     ("iphone", "06-share", "iphone/6-share-sheet.png+iphone/6-share-card.png", "Save from\n*any app*", "Share a photo, link or file to Bowerbird."),
-    ("iphone", "07-private", None, "Private by\n*construction*", ""),
+    ("iphone", "07-devices", "@devices", "On every\n*device*", "iPhone, iPad and Mac, synced through your own iCloud."),
+    ("iphone", "08-private", None, "Private by\n*construction*", ""),
 
     ("ipad", "01-home", "ipad/1-home.png", "Everything worth keeping,\n*one question away*", "Save in a tap. No folders, no filing."),
     ("ipad", "02-read", "ipad/3-read.png", "It reads what you *save*", "Text in photos and PDFs, read on this device."),
     ("ipad", "03-reminders", "ipad/4-reminders.png", "Never miss a *return date*", "Dates in your saves become reminders."),
     ("ipad", "04-library", "ipad/5-library.png", "Sorted *for you*", "Suggested collections, never required."),
-    ("ipad", "05-private", None, "Private by\n*construction*", ""),
+    ("ipad", "05-devices", "@devices", "On every *device*", "iPhone, iPad and Mac, synced through your own iCloud."),
+    ("ipad", "06-private", None, "Private by\n*construction*", ""),
 
     ("inner", "01-home", "duo/inner-1-home.png", "Everything worth keeping, *one question away*", "Save in a tap. No folders, no filing."),
     ("inner", "02-read", "duo/inner-2-read.png", "It reads what you *save*", "Text in photos and PDFs, read on this device."),
@@ -58,7 +60,8 @@ SHOTS = [
     ("outer", "04-outer-home", "duo/outer-1-home.png", "Folded or\n*open*", "A layout for each screen."),
     ("outer", "05-outer-ask", "duo/outer-2-ask.png", "Just *ask*", "Get an answer from your saves, in plain words."),
     ("outer", "06-outer-reminders", "duo/outer-3-reminders.png", "Never miss a\n*return date*", "Dates in your saves become reminders."),
-    ("outer", "07-private", None, "Private by\n*construction*", ""),
+    ("outer", "07-devices", "@devices", "On every\n*device*", "iPhone, iPad and Mac, synced through your own iCloud."),
+    ("outer", "08-private", None, "Private by\n*construction*", ""),
 
     # Mac: window captures from `screencapture -o -l<window>` (Debug build,
     # sample vault). A second capture after "+" is floated over the first.
@@ -66,7 +69,8 @@ SHOTS = [
     ("mac", "02-ask", "mac/2-ask.png", "Just *ask*", "Find any save in plain words, and see the text read from it."),
     ("mac", "03-library", "mac/3-library.png", "Sorted *for you*", "Suggested collections, never required."),
     ("mac", "04-quicksave", "mac/4-home-behind-quicksave.png+mac/4-quicksave.png", "Save from *anywhere*", "Quick save from the menu bar or \u2325\u2318V: the clipboard, a screenshot, a file."),
-    ("mac", "05-private", None, "Private by *construction*", ""),
+    ("mac", "05-devices", "@devices", "On every *device*", "iPhone, iPad and Mac, synced through your own iCloud."),
+    ("mac", "06-private", None, "Private by *construction*", ""),
 ]
 
 PRIVATE_POINTS = [
@@ -160,6 +164,45 @@ def floated_html(raw, L, w):
     return "".join(parts)
 
 
+# The cross-device card: the Mac window at the back, the iPad over its lower
+# left and the iPhone over its lower right, all from the sample vault.
+DEVICES_RAW = {"mac": "mac/1-home.png", "ipad": "ipad/5-library.png", "iphone": "iphone/2-ask.png"}
+
+# Per canvas shape, as fractions of the canvas width: Mac window width, iPad and
+# iPhone screen widths, and how far down the Mac window each device starts.
+DEVICES_LAYOUT = {
+    "tall": dict(mac_w=0.94, ipad_w=0.66, ipad_x=0.03, ipad_dy=0.78, phone_w=0.48, phone_x=0.47, phone_dy=0.58),
+    "portrait": dict(mac_w=0.92, ipad_w=0.50, ipad_x=0.04, ipad_dy=0.40, phone_w=0.30, phone_x=0.66, phone_dy=0.26),
+    "landscape": dict(mac_w=0.60, ipad_w=0.22, ipad_x=0.11, ipad_dy=0.30, phone_w=0.12, phone_x=0.73, phone_dy=0.22),
+}
+
+
+def framed(src, x, y, shot_w, shot_h, bezel, radius):
+    """A device bezel around a screen capture, positioned absolutely."""
+    return (f'<div class="device" style="left:{x}px; top:{y}px; padding:{bezel}px; border-radius:{radius + bezel}px">'
+            f'<img src="{src.as_uri()}" style="width:{shot_w}px; height:{shot_h}px; border-radius:{radius}px"></div>')
+
+
+def devices_html(L, w, h):
+    shape = "landscape" if w > h else "tall" if h > 1.6 * w else "portrait"
+    F = DEVICES_LAYOUT[shape]
+    top = L["dev_top"]
+    mrw, mrh = png_size(RAW / DEVICES_RAW["mac"])
+    mw = round(w * F["mac_w"]); mh = round(mw * mrh / mrw)
+    mx = (w - mw) // 2
+    parts = [f'<img class="window" style="left:{mx}px; top:{top}px; width:{mw}px; height:{mh}px" '
+             f'src="{(RAW / DEVICES_RAW["mac"]).as_uri()}">']
+    iw_raw, ih_raw = png_size(RAW / DEVICES_RAW["ipad"])
+    iw = round(w * F["ipad_w"]); ih = round(iw * ih_raw / iw_raw)
+    parts.append(framed(RAW / DEVICES_RAW["ipad"], round(w * F["ipad_x"]), top + round(mh * F["ipad_dy"]),
+                        iw, ih, max(6, round(iw * 0.02)), round(iw * 0.04)))
+    pw_raw, ph_raw = png_size(RAW / DEVICES_RAW["iphone"])
+    pw = round(w * F["phone_w"]); ph = round(pw * ph_raw / pw_raw)
+    parts.append(framed(RAW / DEVICES_RAW["iphone"], round(w * F["phone_x"]), top + round(mh * F["phone_dy"]),
+                        pw, ph, max(5, round(pw * 0.027)), round(pw * 0.135)))
+    return "".join(parts)
+
+
 def headline_html(text):
     out = []
     for i, part in enumerate(html.escape(text).split("*")):
@@ -173,13 +216,17 @@ def main():
             w, h = SIZES[kind]
             out_dir = OUT / ("duo" if kind in ("inner", "outer") else kind)
             out_dir.mkdir(parents=True, exist_ok=True)
-            raw_w, raw_h = png_size(RAW / raw.split("+")[0]) if kind == "mac" and raw else SIZES[kind]
+            real_raw = raw and not raw.startswith("@")
+            raw_w, raw_h = png_size(RAW / raw.split("+")[0]) if kind == "mac" and real_raw else SIZES[kind]
             L = layout(kind, w, h, raw_w, raw_h)
             lines = headline.count("\n") + 1
             text_bottom = L["top"] + lines * L["head"] * 1.04 + (L["gap"] + L["sub"] * 1.3 if sub else 0)
             L["dev_top"] = round(text_bottom + L["head"] * 0.62)
             L["outer_radius"] = L["inner_radius"] + L["bezel"]
-            if raw and kind == "mac":
+            if raw == "@devices":
+                device_html = devices_html(L, w, h)
+                list_html, mark_html, bg, ink = "", "", TEAL, CREAM
+            elif raw and kind == "mac":
                 device_html = mac_html(raw, L, w)
                 list_html, mark_html, bg, ink = "", "", TEAL, CREAM
             elif raw:
